@@ -403,3 +403,6 @@ body.sober .tabs .tab.t0{background:#6b3d4f!important}body.sober .tabs .tab.t1{b
 .modr{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px dotted #e3cfd8}.modr:last-child{border:0}
 .modr input{width:20px;height:20px;margin-top:2px;accent-color:var(--rose);flex:0 0 auto}.modr small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 body.sober .cd{color:var(--ink)}body.sober .cd[style]{color:#1d1a1f}body.sober .ag,body.sober .modr{border-color:#4a3f4b}
+.mt .tt{cursor:pointer;display:block}.mt .subs{margin-top:4px}
+.rline:has(.subs){align-items:flex-start}.rline:has(.subs)>.chk{margin-top:1px}#app .card>.row:first-child{flex-wrap:nowrap}#app .card>.row:first-child h2{min-width:0}
+#app .card>.row:first-child .btn{white-space:nowrap;flex:0 0 auto}

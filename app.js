@@ -135,7 +135,7 @@ function vAccueil(){const ds=curDay,isT=ds===TODAY(),d=P(ds),all=tasksOn(ds),rt=
   <div class="card"${FA('acc-rout',rt.length?`${rdone}/${rt.length} faites`+(rt.filter(t=>!isDone(t,ds)).length?' · reste : '+firstTitles(rt.filter(t=>!isDone(t,ds))):' · tout est fait'):'Pas de routine ce jour-là')}><div class="row"><h2 style="margin:0">Ma routine</h2><span class="sp"></span><span class="lbl">${rdone}/${rt.length}</span></div>
   <div style="margin-top:8px">${rt.map(t=>routineLine(t,ds)).join('')||'<p class="mut">Pas de routine ce jour-là.</p>'}</div>
   <div style="margin-top:8px"><button class="btn s" onclick="goOpen('To-do','rout')">Gérer mes routines</button></div></div>
-  <div class="card"${FA('acc-todo',tk.length?`${tk.filter(t=>isDone(t,ds)).length}/${tk.length} faites`+(tk.filter(t=>!isDone(t,ds)).length?' · '+firstTitles(tk.filter(t=>!isDone(t,ds))):''):'Rien d’autre de prévu')}><div class="row"><h2 style="margin:0">To-do du jour</h2><span class="sp"></span><button class="btn s" onclick="dayMenu()" aria-label="Plus d’options" style="margin-right:6px">⋯</button><button class="btn" onclick="newTask({date:curDay})">+ Ajouter</button></div>
+  <div class="card"${FA('acc-todo',tk.length?`${tk.filter(t=>isDone(t,ds)).length}/${tk.length} faites`+(tk.filter(t=>!isDone(t,ds)).length?' · '+firstTitles(tk.filter(t=>!isDone(t,ds))):''):'Rien d’autre de prévu')}><div class="row"><h2 style="margin:0">To-do du jour</h2><span class="sp"></span><button class="btn s" onclick="dayMenu()" aria-label="Plus d’options">⋯</button><button class="btn s" onclick="newTask({date:curDay})">+ Ajouter</button></div>
   ${tk.map(t=>miniRow(t,ds)).join('')||'<p class="mut">Rien d\'autre de prévu.</p>'}
 </div>
   ${isT&&MOMENT()==='soir'?'':(MOD('journal')?journalCard(ds):moodQuick(ds))}
@@ -226,7 +226,7 @@ function bilanCard(wk){const days=[...Array(7)].map((_,i)=>add(wk,i)),js=days.ma
   <div class="jq">Qu’est-ce qui a coincé ?</div>${ta('ko','Sans te juger : qu’est-ce qui a été difficile, et pourquoi ?')}
   <div class="jq">Mon objectif pour la semaine prochaine</div>${ta('obj','Un seul, simple et concret')}
   <div class="mut" style="margin-top:6px">Ton objectif s’affichera chaque jour dans ton journal la semaine prochaine.</div></div>`}
-function miniRow(t,ds){const dn=isDone(t,ds);return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><button class="mt" onclick="editTask(${t.id})"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span>${!dn&&t.subs&&t.subs.length?subsHtml(t,ds):''}</button>${t.dur?`<span class="pill">${t.dur} min</span>`:''}</div>`}
+function miniRow(t,ds){const dn=isDone(t,ds);return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><div class="mt"><span class="tt" onclick="editTask(${t.id})">${t.prio?'⭐ ':''}${esc(t.title)}</span>${!dn&&t.subs&&t.subs.length?subsHtml(t,ds):''}</div>${t.dur?`<span class="pill">${t.dur} min</span>`:''}</div>`}
 function dayMenu(){openSheet(`<h3>Ma journée</h3>
   ${curDay===TODAY()?'<button class="sr" onclick="closeSheet();flemme()"><span style="font-size:20px">🙈</span><span class="sp"><b>J’ai la flemme</b><small>L’appli choisit la tâche la plus courte et lance le minuteur</small></span></button>':''}
   <button class="sr" onclick="closeSheet();copyDay()"><span style="font-size:20px">📋</span><span class="sp"><b>Copier cette to-do</b><small>Vers un autre jour</small></span></button>
