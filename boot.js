@@ -1,4 +1,3 @@
-/* Démarrage de l'appli */
 addEventListener('online',()=>{if(SY.st==='err')syncInit();else push()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
 if(!TABS[tab])tab='Accueil';

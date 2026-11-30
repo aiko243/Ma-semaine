@@ -1,5 +1,4 @@
-/* ☁️ Synchronisation Firebase : mêmes données sur le téléphone et l'iPad */
-// Configuration du projet Firebase (Console Firebase → Paramètres du projet → Vos applications → Config).
+// synchro firebase entre le tel et l'ipad
 const FB_CONFIG={apiKey:"AIzaSyAETyemut2x7qEMgSTIYZ_jqcxYLcqFE9U",authDomain:"daily-journal-2c3b0.firebaseapp.com",projectId:"daily-journal-2c3b0",
   storageBucket:"daily-journal-2c3b0.firebasestorage.app",messagingSenderId:"196580893553",appId:"1:196580893553:web:de6cba773aa0df05be8cd0"};
 const FBV='10.12.2';
@@ -23,22 +22,22 @@ async function syncInit(){if(!FB_CONFIG)return;
 const sRef=()=>SY.fb.Fs.doc(SY.fb.db,'users',SY.user.uid);
 function listen(){const uid=SY.user.uid;
   SY.unsub=SY.fb.Fs.onSnapshot(sRef(),{includeMetadataChanges:true},snap=>{if(snap.metadata.hasPendingWrites)return;
-    /* Une réponse « depuis le cache » (réseau lent ou coupé) ne dit rien du serveur : on attend la vraie réponse. */
+    // réponse du cache = on attend le vrai serveur
     if(snap.metadata.fromCache)return;
     const first=lsg('maSemaine_syncUid')!==uid;
     if(!snap.exists()){lss('maSemaine_syncUid',uid);push(true);return}
     const r=snap.data(),R=r.updatedAt||0;
     if(first){lss('maSemaine_syncUid',uid);let d={};try{d=JSON.parse(r.data)}catch(e){}
       const loc=dataSize(S),rem=dataSize(d);
-      if(!rem&&!d._reset){save();push(true,true);return}            /* serveur vide : on y envoie cet appareil */
-      if(!loc){adopt(r,true);return}                            /* appareil vide : on récupère le serveur */
+      if(!rem&&!d._reset){save();push(true,true);return}
+      if(!loc){adopt(r,true);return}
       if(confirm(`Il y a des données à la fois sur cet appareil (${loc} éléments) et sur ton compte (${rem} éléments).\n\nOK : garder celles du COMPTE sur cet appareil (une copie de celles de l’appareil est gardée dans Réglages).\nAnnuler : garder celles de CET APPAREIL et les envoyer sur ton compte.`))adopt(r,true);else{save();push(true,true)}return}
     if(r.device===DEV||R<=SY.last){if(R===SY.last&&!getBase())setBase(r.data);SY.last=Math.max(SY.last,R);lss('maSemaine_syncAt',SY.last);if(isDirty())push();syncUI();return}
     if(isDirty()&&(S._mt||0)>R){push(true);return}
     adopt(r)},e=>{SY.err=errMsg(e);syncUI()})}
 const dataSize=d=>((d&&d.tasks)||[]).length+Object.keys((d&&d.done)||{}).length+((d&&d.hist)||[]).length+((d&&d.bud&&d.bud.tx)||[]).length+((d&&d.weights)||[]).length+Object.keys((d&&d.sport)||{}).length+Object.keys((d&&d.men)||{}).length;
 function adopt(r,ok){let d;try{d=JSON.parse(r.data)}catch(e){return}
-  /* Protection : un compte vide (sans remise à zéro volontaire) ne remplace jamais des données existantes */
+  // compte vide => on n'écrase jamais l'appareil
   if(!ok&&dataSize(d)===0&&!d._reset&&dataSize(S)>0){save();push(true,true);return}
   SY.pend=r;applyPend()}
 function syncIdle(){const a=document.activeElement,sh=document.getElementById('sheet');
@@ -49,10 +48,7 @@ function applyPend(){const r=SY.pend;if(!r)return;
   SY.pend=null;try{if(dataSize(S)>0)localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}localStorage.setItem(K,r.data);setBase(r.data);lss('maSemaine_dirty',null);SY.last=r.updatedAt||0;lss('maSemaine_syncAt',SY.last);
   try{sessionStorage.setItem('maSemaine_tab',tab);sessionStorage.setItem('maSemaine_y',String(scrollY))}catch(e){}location.reload()}
 function syncPush(){if(SY.st!=='on')return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>push(),1200)}
-/* ---------- Fusion : chaque appareil garde la « base », dernière version commune connue du serveur.
-   À l'envoi, si le serveur a changé entre-temps, on fusionne base / cet appareil / serveur élément par élément :
-   ajouts gardés des deux côtés, suppressions respectées, modifications fusionnées (cet appareil gagne en cas
-   de modification du même champ des deux côtés). ---------- */
+// fusion à 3 (base commune / appareil / serveur)
 const getBase=()=>{try{return JSON.parse(lsg('maSemaine_base')||'null')}catch(e){return null}};
 const setBase=txt=>lss('maSemaine_base',txt);
 function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
@@ -71,7 +67,6 @@ function merge3(b,l,r,path=''){
     const order=[...l.map(itemKey),...r.map(itemKey).filter(k=>!lm.has(k))],out=[];
     for(const k of order){const v=mergeKey(bm.get(k),lm.get(k),rm.get(k),path+'[]');if(v!==undefined)out.push(v)}return out}
   return l}
-/* une entrée présente d'un seul côté : ajoutée (on la garde) ou supprimée de l'autre côté (on la retire, sauf si modifiée entre-temps) */
 function mergeKey(b,l,r,path){
   if(l===undefined&&r===undefined)return undefined;
   if(l===undefined)return b===undefined||!same(b,r)?r:undefined;
@@ -83,7 +78,7 @@ async function push(force,overwrite){if(!SY.user||!SY.fb)return;if(!force&&!isDi
   try{const{Fs,db}=SY.fb,ref=sRef(),mt0=S._mt||(S._mt=Date.now());let merged=null,out=null;
     await Fs.runTransaction(db,async tx=>{const snap=await tx.get(ref);merged=null;
       let data=S;const cur=snap.exists()?snap.data():null,R=cur?(cur.updatedAt||0):0;
-      if(cur&&!overwrite&&R!==SY.last&&cur.device!==DEV){            /* le serveur a bougé depuis notre dernière synchro */
+      if(cur&&!overwrite&&R!==SY.last&&cur.device!==DEV){
         let rem;try{rem=JSON.parse(cur.data)}catch(e){rem=null}
         if(rem){merged=merge3(getBase()||undefined,JSON.parse(JSON.stringify(S)),rem);data=merged}}
       const at=Math.max(Date.now(),R+1),txt=JSON.stringify({...data,_mt:at});
@@ -153,9 +148,7 @@ function syncUI(){statUI();const el=document.getElementById('syncCard');
 function resetAll(){if(!confirm(SY.st==='on'?'Tout effacer, sur cet appareil ET sur tes autres appareils ? Pense à sauvegarder avant.':'Tout effacer ? Pense à sauvegarder avant.'))return;
   try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}localStorage.removeItem(K);if(SY.st==='on')lss('maSemaine_forcePush','1');try{sessionStorage.setItem('maSemaine_tab',tab)}catch(e){}location.reload()}
 
-/* ---------- Sauvegardes automatiques sur le compte : une par jour, les 30 dernières ----------
-   Rangées dans users/{uid}/backups/{AAAA-MM-JJ}. Si les règles Firebase ne l'autorisent pas encore,
-   la synchro continue normalement et Réglages explique quoi faire. */
+// 1 sauvegarde par jour sur le compte, on garde 30 jours
 const BK_MAX=30;
 const bkCol=()=>SY.fb.Fs.collection(SY.fb.db,'users',SY.user.uid,'backups');
 const bkRef=id=>SY.fb.Fs.doc(SY.fb.db,'users',SY.user.uid,'backups',id);

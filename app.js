@@ -1,4 +1,4 @@
-/* Daily Journal — cœur de l'appli : données, vues, onglets */
+// daily journal - données + écrans
 const K='maSemaine_v1';
 let S=JSON.parse(localStorage.getItem(K)||'null')||{tasks:[],done:{},stars:0,hist:[],memo:'',weights:[],sess:{},goal:3,cat:[{id:1,name:'Croquettes 🥣',buys:[]},{id:2,name:'Litière 🪣',buys:[]},{id:3,name:'Pâtée 🐟',buys:[]}],reviews:{}};
 S.tasks.forEach(t=>{if(t.cat==='Admin')t.cat='Administratif'});
@@ -15,28 +15,13 @@ const STK_DEF=[['car','🚗','Conduite'],['shop','🛒','Courses'],['rdv','📅'
 if(!S.stkDefs)S.stkDefs=STK_DEF;if(!S.stk)S.stk={};
 if(!S.stkV2){if(!S.stkDefs.some(x=>x.id==='doc')){const i=S.stkDefs.findIndex(x=>x.id==='rdv');S.stkDefs.splice(i+1,0,{id:'doc',e:'🩺',n:'Médecin'})}S.stkV2=1}
 const stkOf=ds=>(S.stk[ds]||[]).map(id=>S.stkDefs.find(x=>x.id===id)).filter(Boolean);
-function toggleStk(ds,id){const a=S.stk[ds]||[];S.stk[ds]=a.includes(id)?a.filter(x=>x!==id):[...a,id];if(!S.stk[ds].length)delete S.stk[ds];save();render()}
-let stkEdit=false;
-function addStk(){openSheet(`<h3>Nouveau sticker</h3><span class="fl">Emoji</span><input id="f_se" placeholder="ex : 🎤" style="width:100px;font-size:24px;text-align:center" autofocus>
-  <span class="fl">Nom</span><input id="f_sn" placeholder="ex : Karaoké">
-  <div class="fbtns"><button class="btn" onclick="closeSheet()">Annuler</button><button class="btn p" onclick="saveStk()">Ajouter</button></div>`)}
-function saveStk(){const e=$v('f_se').trim(),n=$v('f_sn').trim();if(!e||!n){alert('Indique un emoji et un nom');return}
-  S.stkDefs.push({id:'u'+uid(),e,n});stkEdit=false;save();closeSheet();render()}
-function delStk(id){snap('Sticker supprimé');S.stkDefs=S.stkDefs.filter(x=>x.id!==id);for(const k in S.stk){S.stk[k]=S.stk[k].filter(x=>x!==id);if(!S.stk[k].length)delete S.stk[k]}save();render()}
-function stickerCard(ds,title,key='stk'){const on=S.stk[ds]||[],mine=stkOf(ds);
-  return `<div class="card"${FA(key,mine.length?mine.map(d=>d.e).join('  '):'Aucun sticker pour l’instant')}><div class="row"><h2 style="margin:0">${title}</h2><span class="sp"></span><button class="btn s" onclick="stkEdit=!stkEdit;render()">${stkEdit?'Terminé':'Modifier'}</button></div>
-  <div class="mut" style="margin:4px 0 10px">${stkEdit?'Touche la croix pour retirer un sticker de la liste, ou ajoute le tien.':'Touche ce que tu fais ce jour-là, ça apparaît dans ta semaine et ton mois.'}</div>
-  <div class="stks">${S.stkDefs.map(d=>stkEdit?`<button class="stk" onclick="delStk('${d.id}')"><span class="se">${esc(d.e)}</span><span class="sn">${esc(d.n)}</span><span class="sx">✕</span></button>`
-    :`<button class="stk ${on.includes(d.id)?'on':''}" onclick="toggleStk('${ds}','${d.id}')"><span class="se">${esc(d.e)}</span><span class="sn">${esc(d.n)}</span></button>`).join('')}
-  ${stkEdit?'<button class="stk add" onclick="addStk()"><span class="se">＋</span><span class="sn">Nouveau</span></button>':''}</div></div>`}
-const stkLine=(ds,cls)=>{const l=stkOf(ds);return l.length?`<div class="${cls}">${l.map(d=>`<span title="${esc(d.n)}">${esc(d.e)}</span>`).join('')}</div>`:''};
 if(!S.sub)S.sub={};if(!S.tpl)S.tpl=[];if(!S.lastDone)S.lastDone={};if(!S.wishCfg)S.wishCfg={wait:7};if(!S.bud)S.bud={tx:[],fixed:[],limits:{}};if(!S.wish)S.wish=[];if(!S.created)S.created=Date.now();
-/* États propres à chaque appareil : ne voyagent plus avec la synchro */
+// propre à chaque appareil (pas synchro)
 let FOLD=(()=>{try{return JSON.parse(localStorage.getItem('maSemaine_fold')||'null')}catch(e){return null}})();if(!FOLD){FOLD=S.fold||{};try{localStorage.setItem('maSemaine_fold',JSON.stringify(FOLD))}catch(e){}}
 const saveFold=()=>{try{localStorage.setItem('maSemaine_fold',JSON.stringify(FOLD))}catch(e){}};
 if(FOLD['men-cal']===undefined){FOLD['men-cal']=1;saveFold()}
 let NOTIF=(()=>{try{return JSON.parse(localStorage.getItem('maSemaine_notified')||'{}')}catch(e){return{}}})();
-/* Ménage des données qui grossissaient sans servir */
+// nettoyage des vieux trucs
 delete S.fold;delete S.notified;
 if(S.hist&&S.hist.length)S.hist=S.hist.filter(h=>h.real!=null).slice(0,300);
 (()=>{const lim=(()=>{const d=new Date();d.setDate(d.getDate()-90);return d.toISOString().slice(0,10)})();for(const k in S.sub){const ds=k.split('|')[1];if(ds!=='x'&&ds<lim)delete S.sub[k]}})();
@@ -156,14 +141,13 @@ function vAccueil(){const ds=curDay,isT=ds===TODAY(),d=P(ds),all=tasksOn(ds),rt=
   ${isT&&MOMENT()==='soir'?'':(MOD('journal')?journalCard(ds):moodQuick(ds))}
   <div class="card"${FA('acc-pi',(()=>{const f=S.postits.filter(n=>n.t.trim());return f.length?f.length+' post-it · '+f[0].t.trim().split('\n')[0].slice(0,40):'Aucune note'})())}><div class="row"><h2 style="margin:0">Pense-bête</h2><span class="sp"></span><button class="btn" onclick="addPostit()">+ Post-it</button></div>
   <div class="postits">${S.postits.map(n=>`<div class="pi c${n.c}"><button class="x" onclick="delPostit(${n.id})">✕</button><textarea placeholder="Note ici..." oninput="S.postits.find(x=>x.id==${n.id}).t=this.value;save();growPi(this)">${esc(n.t)}</textarea></div>`).join('')}</div></div>`}
-/* Journal : humeur, émotions, texte libre, 3 choses positives, victoire, intention pour demain. S.journal[date] */
+// journal : S.journal[date] = {m, e, n, g1..g3, w, a}
 if(!S.journal)S.journal={};
-/* Modules qu'on peut réactiver dans Réglages (désactivés par défaut : appli épurée) */
+// suivis optionnels (réglages)
 if(!S.mods)S.mods={};
 const MOD=k=>!!(S.mods&&S.mods[k]);
 const MODS=[['journal','Journal détaillé','Émotions, texte, 3 choses positives, victoire, intention, bilan du dimanche'],['humeur','Statistiques d’humeur','Graphiques, année en pixels, séries, badges'],['sport','Sport','Calendrier des séances et poids'],['menage','Suivi du ménage','Calendrier du ménage et « fait il y a X jours »'],['budget','Budget & achats','Dépenses, envies d’achat, courses du chat']];
 function setMod(k,v){S.mods[k]=v;if(!v)delete S.mods[k];save();render()}
-/* Humeur en un geste (+ une ligne facultative) */
 function moodQuick(ds,fk='acc-jr'){const j=S.journal[ds]||{},m=moodOf(ds),isT=ds===TODAY();
   return `<div class="card"${FA(fk,m?m[1]+' '+m[2]+(j.n?' · '+j.n.split('\n')[0].slice(0,40):''):(isT?'Comment tu te sens ?':'Rien de noté'))}><h2 style="margin:0">${isT?'Mon humeur':'Mon humeur ce jour-là'}</h2>
   <div class="moods" style="margin-top:12px">${MOODS.map(([v,e,n])=>`<button class="mood ${j.m===v?'on':''}" style="--mc:${MOODC[v]}" onclick="jMood('${ds}',${v})"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
@@ -213,11 +197,11 @@ function moodCard(){const td=TODAY(),days=[...Array(30)].map((_,i)=>add(td,i-29)
   ${top?`<p><b>Ce que tu ressens le plus</b></p>${top}`:''}
   <p><b>Mon année en pixels · ${y}</b></p><div class="pix">${[...Array(12)].map((_,mo)=>`<span class="pm">${'JFMAMJJASOND'[mo]}</span>`+[...Array(31)].map((_,dd)=>{const dt=new Date(y,mo,dd+1);if(dt.getMonth()!==mo)return'<i class="no"></i>';const d=iso(dt),m=(S.journal[d]||{}).m;return `<i ${m?`style="background:${MOODC[m]}" onclick="jRead('${d}')"`:''}></i>`}).join('')).join('')}</div>
   <div class="pixl">${MOODS.map(([v,e])=>`<span><i style="background:${MOODC[v]}"></i>${e}</span>`).join('')}</div></div>`}
-/* Moment de la journée : l'accueil change d'ordre le soir */
+// le soir le journal passe en haut
 const MOMENT=()=>{const h=new Date().getHours();return h<4||h>=18?'soir':h<12?'matin':'aprem'};
 if(FOLD['acc-jr-soir']===undefined){FOLD['acc-jr-soir']=1;saveFold()}
 if(FOLD['bilan']===undefined){FOLD['bilan']=1;saveFold()}
-/* Bilan guidé de la semaine : S.bilan[lundi] = {ok, ko, obj} */
+// bilan : S.bilan[lundi] = {ok, ko, obj}
 if(!S.bilan)S.bilan={};
 const bilanTop=wk=>wk<monday(TODAY())||(wk===monday(TODAY())&&[0,6].includes(new Date().getDay()));
 const bilanFait=wk=>{const b=S.bilan[wk];return !!(b&&(b.ok||b.ko||b.obj))};
@@ -252,36 +236,8 @@ function dayMenu(){openSheet(`<h3>Ma journée</h3>
 function addPostit(){S.postits.push({id:uid(),t:'',c:S.postits.length%5});save();render()}
 function delPostit(id){snap('Post-it supprimé');S.postits=S.postits.filter(x=>x.id!=id);save();render()}
 
-function vMois(){const [y,m]=curMonth.split('-').map(Number);const first=new Date(y,m-1,1);let d=monday(iso(first));const cells=[];
-  for(let i=0;i<42;i++){const ds=add(d,i);const l=rdvOn(ds),mo=moodOf(ds);
-    cells.push(`<div class="mday ${ds.slice(0,7)!==curMonth?'out':''} ${ds===TODAY()?'today':''} ${mo?'hasmo':''}" ${mo?`style="background:${MOODC[mo[0]]}"`:''} onclick="curDay='${ds}';go('Accueil')"><div class="mtop"><b>${P(ds).getDate()}</b></div>${stkLine(ds,'mstk')}${l.length?`<div class="mrdv">${l.slice(0,4).map(t=>`<i class="cat-${t.cat}"></i>`).join('')}</div>`:''}</div>`)}
-  return `<div class="card"><div class="row"><button class="btn" onclick="shiftMonth(-1)">‹</button><span class="sp row" style="justify-content:center"><select class="sel" onchange="curMonth=${y}+'-'+String(+this.value+1).padStart(2,'0');render()">${MOIS.map((x,i)=>`<option value="${i}" ${i===m-1?'selected':''}>${x}</option>`).join('')}</select><select class="sel" onchange="curMonth=this.value+'-'+String(${m}).padStart(2,'0');render()">${YEARS().concat(YEARS().includes(y)?[]:[y]).sort().map(a=>`<option ${a===y?'selected':''}>${a}</option>`).join('')}</select></span><button class="btn" onclick="shiftMonth(1)">›</button></div>
-  <div style="text-align:center;margin-top:8px"><button class="btn s" onclick="curMonth=TODAY().slice(0,7);render()">Aujourd'hui</button></div>
-  <div class="grid7" style="margin-top:12px">${['L','M','M','J','V','S','D'].map(x=>`<div class="mut" style="text-align:center">${x}</div>`).join('')}${cells.join('')}</div>${(()=>{const l=Object.keys(S.journal).filter(d=>d.slice(0,7)===curMonth&&S.journal[d].m);if(!l.length)return'';const a=l.reduce((x,d)=>x+S.journal[d].m,0)/l.length;return `<div class="pixl" style="margin-top:12px">${MOODS.map(([v,e])=>`<span><i style="background:${MOODC[v]}"></i>${e}</span>`).join('')}</div><div class="mut" style="text-align:center;margin-top:6px">Humeur du mois : ${MOODS[Math.round(a)-1][1]} ${a.toFixed(1).replace('.',',')} sur ${l.length} jour${l.length>1?'s':''} notés</div>`})()}</div>${monthRdv()}`}
-function dragStart(e,id,from){e.preventDefault();const li=e.target.closest('li'),g=document.createElement('div');g.className='ghost';g.textContent=li.textContent.replace('⠿','');document.body.appendChild(g);li.classList.add('dragging');
-  let over=null;const mv=ev=>{g.style.left=(ev.clientX+10)+'px';g.style.top=(ev.clientY-14)+'px';g.style.display='none';const el=document.elementFromPoint(ev.clientX,ev.clientY);g.style.display='';const wd=el&&el.closest('.wday');if(over&&over!==wd)over.classList.remove('drop');over=wd;if(wd)wd.classList.add('drop')};
-  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);g.remove();li.classList.remove('dragging');if(over)over.classList.remove('drop');
-    if(over&&over.dataset.ds&&over.dataset.ds!==from){snap('Tâche déplacée');S.tasks.find(x=>x.id==id).date=over.dataset.ds;save();render()}};
-  mv(e);window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
-function shiftMonth(n){const[y,m]=curMonth.split('-').map(Number);curMonth=iso(new Date(y,m-1+n,1)).slice(0,7);render()}
-
-function vSemaine(){let tot=0,dn=0;const days=[...Array(7)].map((_,i)=>{const ds=add(curWeek,i),l=tasksOn(ds);tot+=l.length;dn+=l.filter(t=>isDone(t,ds)).length;
-  return `<div class="wday ${ds===TODAY()?'today':''}" data-ds="${ds}"><div class="row"><b style="text-transform:capitalize">${P(ds).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}</b><span class="sp"></span><button class="btn s" onclick="curDay='${ds}';go('Accueil')">Voir</button></div>${stkLine(ds,'wstk')}
-  <ul class="wl">${l.map(t=>`<li style="${isDone(t,ds)?'text-decoration:line-through;color:#aaa':''}">${!t.recur?`<span class="dh" onpointerdown="dragStart(event,${t.id},'${ds}')">⠿</span>`:'<span class="dh off">↻</span>'}${t.prio?'⭐':''}${esc(t.title)}</li>`).join('')||'<li class="mut">Libre</li>'}</ul></div>`});
-  const wk=curWeek,rv=S.reviews[wk]||'',iw=isoWeek(curWeek);
-  return `<div class="card"><div class="row"><button class="btn" onclick="curWeek=add(curWeek,-7);render()">‹</button><span class="sp" style="text-align:center"><h2 style="margin:0">Semaine ${iw.w}</h2><div class="mut">du ${P(curWeek).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} au ${P(add(curWeek,6)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div></span><button class="btn" onclick="curWeek=add(curWeek,7);render()">›</button></div>
-  <div class="row" style="justify-content:center;margin-top:10px"><select class="sel" onchange="curWeek=weekStart(+this.value,${iw.y});render()">${[...Array(weeksIn(iw.y))].map((_,i)=>`<option value="${i+1}" ${i+1===iw.w?'selected':''}>Semaine ${i+1}</option>`).join('')}</select><select class="sel" onchange="curWeek=weekStart(Math.min(${iw.w},weeksIn(+this.value)),+this.value);render()">${YEARS().concat(YEARS().includes(iw.y)?[]:[iw.y]).sort().map(a=>`<option ${a===iw.y?'selected':''}>${a}</option>`).join('')}</select><button class="btn s" onclick="curWeek=monday(TODAY());render()">Aujourd'hui</button></div>
-  <div class="bar" style="margin-top:12px"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mut" style="margin-top:6px">${dn}/${tot} tâches faites cette semaine</div></div>
-  ${bilanTop(wk)?bilanCard(wk):''}
-  <div class="week">${days.join('')}</div>
-  ${bilanTop(wk)?'':bilanCard(wk)}`}
-
 const rdvOn=ds=>tasksOn(ds).filter(t=>!t.recur&&t.time).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
 const hh=t=>t.replace(':','h');
-function monthRdv(){const [y,m]=curMonth.split('-').map(Number),n=new Date(y,m,0).getDate(),td=TODAY(),rows=[];
-  for(let i=1;i<=n;i++){const ds=curMonth+'-'+String(i).padStart(2,'0');rdvOn(ds).forEach(t=>rows.push([ds,t]))}
-  return `<div class="card"${FA('mo-rdv',rows.length?rows.length+' rendez-vous ce mois-ci':'Aucun rendez-vous ce mois-ci')}><h2 style="margin:0">Mes rendez-vous du mois</h2>
-  ${rows.length?`<div class="rdvs">${rows.map(([ds,t])=>`<div class="rdv ${isDone(t,ds)?'dn':''} ${ds<td&&!isDone(t,ds)?'past':''} ${ds===td?'next':''}"><button class="rh" onclick="curDay='${ds}';go('Accueil')"><b>${P(ds).getDate()}</b><small>${P(ds).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</small></button><button class="rt" onclick="editTask(${t.id})"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span><small>🕐 ${hh(t.time)}${t.dur?' · '+t.dur+' min':''}</small></button></div>`).join('')}</div>`:'<p class="mut">Rien de prévu avec une heure ce mois-ci.</p>'}</div>`}
 function rdvCard(ds){const l=rdvOn(ds),now=new Date(),nm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),isT=ds===TODAY();
   const nx=l.find(t=>!isDone(t,ds)&&(!isT||t.time>=nm));
   return `<div class="card"${FA('acc-rdv',l.length?l.length+' rendez-vous'+(nx?` · prochain : ${hh(nx.time)} ${nx.title}`:''):'Aucun rendez-vous')}><div class="row"><h2 style="margin:0">Rendez-vous</h2><span class="sp"></span><button class="btn s" onclick="newTask({date:'${ds}'})">+ Ajouter</button></div>
@@ -385,18 +341,17 @@ function vProgres(){const nd=Object.keys(S.done).length,wc=weekCounts(8);
   <div class="card"${FA('tr-est',focusH.length?focusH.length+' mesure'+(focusH.length>1?'s':'')+' · '+focusH.filter(h=>h.real<=h.est).length+' dans les temps':'Pas encore de focus terminé')}><h2>Estimé vs réel</h2><div class="mut">En mode focus, tu vois si tu estimes bien tes durées.</div>
   ${focusH.slice(0,15).map(h=>`<div class="task"><div class="sp"><div class="tt">${esc(h.t)}</div><div class="mut">${new Date(h.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · estimé ${h.est} min · réel ${h.real} min ${h.real<=h.est?'💪':''}</div></div></div>`).join('')||'<p class="mut">Pas encore de focus terminé.</p>'}</div>`}
 
-/* Sport : un simple calendrier. Chaque jour peut être « prévu » (p) ou « fait » (d), rangé dans S.sport[date]. */
+// sport : S.sport[date] = 'p' ou 'd'
 if(!S.sport)S.sport={};
 function sportDone(w){let c=0;for(let j=0;j<7;j++){const ds=add(w,j);if(S.sport[ds]==='d')c++;S.tasks.forEach(t=>{if(t.cat==='Sport'&&isDone(t,ds))c++})}return c+(S.sess[w]||0)}
 function sportPlanned(w){let c=0;for(let j=0;j<7;j++){const ds=add(w,j);if(S.sport[ds]==='p'&&ds>=TODAY())c++}return c}
-/* ---------- Calendriers « prévu / fait » réutilisables : sport et ménage ----------
-   Jour : S[cal.st][date] = 'p' (prévu) ou 'd' (fait) ; détails : S[cal.info][date] = {t:[types], n:'note'} */
+// calendriers prévu/fait (sport + ménage) : S[st][date]='p'|'d', S[info][date]={t,n}
 if(!S.sportInfo)S.sportInfo={};if(!S.men)S.men={};if(!S.menInfo)S.menInfo={};
 const SPORT_G=[
   {k:'muscu',e:'🏋️',n:'Muscu',items:[['full','Full body'],['haut','Haut du corps'],['bas','Bas du corps'],['pecs','Pecs'],['dos','Dos'],['epaules','Épaules'],['bras','Bras'],['jambes','Jambes'],['fess','Fessiers'],['abdo','Abdos']]},
   {k:'cardio',e:'🏃‍♀️',n:'Cardio',items:[['course','Course'],['cardio','Cardio en salle'],['velo','Vélo'],['nage','Natation'],['marche','Marche']]},
   {k:'doux',e:'✨',n:'Autre',items:[['etir','Étirements']]}];
-/* 3e valeur : nom de la tâche de la to-do ménage dont on met à jour « fait il y a X jours » */
+// 3e valeur = tâche ménage liée
 const MEN_G=[
   {k:'cuisine',e:'🍳',n:'Cuisine',items:[['plan','Plan de travail','Cuisine & plan de travail'],['vaiss','Vaisselle'],['frigo','Frigo','Nettoyer le frigo'],['four','Four / micro-ondes'],['solc','Sol de la cuisine']]},
   {k:'sdb',e:'🛁',n:'Salle de bain',items:[['douche','Douche / baignoire','Salle de bain'],['lavabo','Lavabo','Salle de bain'],['wc','Toilettes','Toilettes'],['miroir','Miroirs']]},
@@ -418,7 +373,6 @@ function calSet(c,ds,st,types,note){const C=CALS[c],M=S[C.st],I=S[C.info],cur=M[
   const info={};if(st&&types&&types.length)info.t=types;if(st&&note)info.n=note;
   if(Object.keys(info).length)I[ds]=info;else delete I[ds];
   if(st==='d'&&C.onDone)C.onDone(ds,types||[]);save();render()}
-/* toucher un jour ouvre sa fiche : jour passé ou aujourd'hui → « Fait » proposé, jour à venir → « Prévu » */
 function calTap(c,ds,force){CUR_CAL=c;const C=CALS[c],td=TODAY(),cur=force||S[C.st][ds]||(ds<=td?'d':'p'),info=S[C.info][ds]||{},sel=info.t||[],open=(calGroupOf(c,sel[0])||C.G[0]).k;
   openSheet(`<h3 style="text-transform:capitalize">${fr(ds)}</h3>
   <div class="chips"><label class="chip"><input type="radio" name="sp_st" value="p" ${cur==='p'?'checked':''}><span>🗓️ Prévu</span></label><label class="chip"><input type="radio" name="sp_st" value="d" ${cur==='d'?'checked':''}><span>${C.def} Fait</span></label></div>
@@ -441,10 +395,8 @@ function calGrid(c){const C=CALS[c],M=S[C.st],mo=calMonth[c],[y,m]=mo.split('-')
   return `<div class="row"><button class="btn" onclick="shiftCal('${c}',-1)" aria-label="Mois précédent">‹</button><span class="sp" style="text-align:center;font-weight:700;text-transform:capitalize">${MOIS[m-1]} ${y}</span><button class="btn" onclick="shiftCal('${c}',1)" aria-label="Mois suivant">›</button></div>
   <div class="grid7" style="margin-top:10px">${['L','M','M','J','V','S','D'].map(x=>`<div class="mut" style="text-align:center">${x}</div>`).join('')}${cells.join('')}</div>
   <div class="row mut" style="justify-content:center;gap:14px;margin-top:10px;font-size:12px"><span>🗓️ prévu</span><span>${C.def} fait</span><span>Touche un jour pour noter</span></div>`}
-/* dernières entrées (faites, ou prévues à venir) */
 function calList(c,max){const C=CALS[c],M=S[C.st];return Object.keys(M).filter(d=>M[d]==='d'||d>=TODAY()).sort().reverse().slice(0,max)}
 function calRows(c,l){return l.map(d=>`<button class="op" onclick="calTap('${c}','${d}')"><span class="opi">${S[CALS[c].st][d]==='d'?calEmo(c,d):'🗓️'}</span><span class="sp"><b style="text-transform:capitalize">${P(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'})}</b><small>${S[CALS[c].st][d]==='d'?'Fait':'Prévu'}${calLabel(c,d)?' · '+esc(calLabel(c,d)):''}</small></span></button>`).join('')}
-/* Sport : raccourcis vers le calendrier générique */
 const sportGroupOf=k=>calGroupOf('sport',k),sportEmo=ds=>calEmo('sport',ds),sportLabel=ds=>calLabel('sport',ds);
 function sportSet(ds,st,t,n){calSet('sport',ds,st,t,n)}
 function sportTap(ds,force){calTap('sport',ds,force)}
@@ -452,7 +404,6 @@ function sportSave(ds){calSave('sport',ds)}
 function sportToday(){calTap('sport',TODAY(),'d')}
 function shiftSport(n){shiftCal('sport',n)}
 function sportCal(){return calGrid('sport')}
-/* Ménage : carte du calendrier dans l'onglet To-do */
 function menCard(){const wk=monday(TODAY()),td=TODAY();let d=0,p=0;for(let j=0;j<7;j++){const x=add(wk,j);if(S.men[x]==='d')d++;else if(S.men[x]==='p'&&x>=td)p++}
   const l=calList('men',5);
   return `<div class="card"${FA('men-cal',(d?`${d} jour${d>1?'s':''} de ménage cette semaine`:'Pas encore de ménage noté cette semaine')+(p?` · ${p} prévu${p>1?'s':''}`:''))}><h2>Calendrier ménage</h2>
@@ -614,7 +565,7 @@ function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{c
 
 const TITLES={Calendrier:'Mon calendrier','Progrès':'Mes progrès',Accueil:'Mon récap',Mois:'Mon mois',Semaine:'Ma semaine','To-do':'À faire',Focus:'Mon focus','Trophées':'Mes trophées',Sport:'Mon sport',Budget:'Budget & achats','Réglages':'Mes réglages'};
 const HIDDEN={Focus:['🎯',vFocus],'Réglages':['⚙️',vReglages],Bilan:['',()=>bilanCard(monday(curWeek))]};
-let calView='mois',progView='moi';
+let progView='moi';
 const seg=(cur,opts,fn)=>`<div class="seg">${opts.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="${fn}='${k}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 let selDay=TODAY();
 function calPick(ds){selDay=ds;curMonth=ds.slice(0,7);render()}
@@ -642,7 +593,7 @@ const IC={
 const ALLTABS={Accueil:[IC.Accueil,vAccueil],Calendrier:[IC.Calendrier,vCal],'To-do':[IC['To-do'],vTodo],'Progrès':[IC['Progrès'],vProg],Budget:[IC.Budget,()=>vBudget()+vAchats()]};
 let TABS=ALLTABS;
 function tabsNow(){const t={Accueil:ALLTABS.Accueil,Calendrier:ALLTABS.Calendrier,'To-do':ALLTABS['To-do']};if(MOD('humeur')||MOD('sport'))t['Progrès']=ALLTABS['Progrès'];if(MOD('budget'))t.Budget=ALLTABS.Budget;return t}
-/* anciens noms d'onglets → nouvel onglet + vue */
+// vieux noms d'onglets
 const ALIAS={Mois:['Calendrier',()=>0],Semaine:['Calendrier',()=>0],'Trophées':['Progrès',()=>progView='moi'],Sport:['Progrès',()=>progView='sport'],Routines:['To-do',()=>0],Achats:['Budget',()=>0],Jour:['Accueil',()=>0]};
 const unalias=t=>{if(ALIAS[t]){ALIAS[t][1]();return ALIAS[t][0]}return t};
 let turning=false;
@@ -654,7 +605,6 @@ function go(t){t=unalias(t);if(t===tab){render();scrollTo(0,0);return}const keys
   tab=t;render();scrollTo(0,0);
   if(anim){turning=true;if(fwd){requestAnimationFrame(()=>ov.classList.add('fwd'));setTimeout(()=>{ov.remove();turning=false},600)}
     else{pg.classList.remove('back');void pg.offsetWidth;pg.classList.add('back');setTimeout(()=>{pg.classList.remove('back');turning=false},600)}}}
-let TLS=null;
 const FA=(k,sum)=>` data-fold="${k}" data-sum="${esc(sum)}"`;
 const firstTitles=(l,n=2)=>l.slice(0,n).map(t=>t.title).join(' · ')+(l.length>n?` · +${l.length-n}`:'');
 function foldify(){try{document.querySelectorAll('#app .card[data-fold]').forEach(c=>{const k=c.dataset.fold,head=c.firstElementChild;if(!head||c.querySelector(':scope>.fbody'))return;
@@ -670,4 +620,4 @@ function snap(msg){const now=Date.now();if(now-lastSnap<400)return;lastSnap=now;
   el.innerHTML=`<span>${msg}</span><button onclick="undo()">Annuler</button>`;el.classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{el.classList.remove('show');UNDO=null},6000)}
 function undo(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();const el=document.getElementById('toast');if(el)el.classList.remove('show');render()}
 function growPi(e){e.style.height='auto';e.style.height=Math.max(104,Math.ceil(e.scrollHeight/26)*26)+'px'}
-function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};TABS=tabsNow();tab=unalias(tab);if(!ALLTABS[tab]&&!HIDDEN[tab])tab='Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(ALLTABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();try{document.querySelectorAll('.tlw').forEach(w=>{if(!w.offsetParent)return;w.scrollTop=(TLS&&TLS.ds===w.dataset.ds)?TLS.top:+w.dataset.start;TLS={ds:w.dataset.ds,top:w.scrollTop}})}catch(e){}}
+function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};TABS=tabsNow();tab=unalias(tab);if(!ALLTABS[tab]&&!HIDDEN[tab])tab='Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(ALLTABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();}

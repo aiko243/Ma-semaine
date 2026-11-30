@@ -1,7 +1,4 @@
-// Service worker de Daily Journal : alertes + ouverture rapide et hors ligne.
-// - Fichiers de l'appli : réseau d'abord (toujours la dernière version), copie locale si pas de réseau.
-// - Polices et bibliothèques Firebase (adresses versionnées) : copie locale d'abord.
-// - Les échanges avec le serveur de synchro ne passent jamais par ici.
+// sw : notifs + hors ligne (réseau d'abord pour l'appli, cache d'abord pour polices/firebase)
 const CACHE = 'dj-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -22,7 +19,6 @@ self.addEventListener('fetch', e => {
       const cache = await caches.open(CACHE);
       try {
         const net = await Promise.race([
-          // revalide toujours auprès de GitHub : jamais de mélange ancienne/nouvelle version
           fetch(req.mode === 'navigate'
             ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })
             : new Request(req, { cache: 'no-cache' })),

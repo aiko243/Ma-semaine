@@ -8,7 +8,6 @@ header{padding:18px 6px 6px}
 .dnsw.on{background:linear-gradient(135deg,#3b3456,#6b5a8e)}
 .dnsw.on .knob{transform:translateX(26px);color:#6b5a8e;background:#f3eefc}
 .dnsw:focus-visible{outline:2px solid #c9b3f5;outline-offset:2px}
-
 .netst{display:inline-flex!important;align-items:center;gap:5px;margin-right:6px;padding:6px 7px!important;flex:0 0 auto!important;width:auto!important}.netst svg{display:block}.netst .ok{color:#4f9a6e}.netst .ko{color:#c0574f}.netst .no{color:#a99aa4}
 .neti{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#f7eef2}.neti svg{display:block}.neti.ok{color:#4f9a6e}.neti.ko{color:#c0574f}.neti.no{color:#a99aa4}body.sober .neti{background:#322c35}.kick{color:#c98aa8;font-weight:800;letter-spacing:2px;font-size:12px}
 h1{margin:6px 0;font-size:32px}.sub{color:var(--mut);margin:0 0 10px}
@@ -82,7 +81,7 @@ h1{font-family:var(--hand);font-size:50px;font-weight:700;line-height:1;margin:4
 .rline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed #f0dfe8}.rline:last-child{border:0}
 .rline .tt{flex:1}.rline.done .tt{text-decoration:line-through;color:var(--mut)}
 .lbl{display:inline-block;font-family:var(--note);background:#fff;border:1.5px solid #f2c4d8;border-radius:3px;padding:2px 10px;transform:rotate(-2deg);color:#b0446f;font-size:13px;font-weight:700}
-/* ===== Journal + répertoire ===== */
+/* journal + répertoire */
 :root{--tabw:50px}
 body{padding:calc(env(safe-area-inset-top) + 10px) calc(var(--tabw) + env(safe-area-inset-right)) 30px calc(8px + env(safe-area-inset-left))}
 #book{position:relative;perspective:2200px}
@@ -123,7 +122,7 @@ body.sober .turn{background:#252128;box-shadow:none}
 .wstk{display:flex;flex-wrap:wrap;gap:2px;font-size:20px;margin:6px 0 2px}
 .mstk{display:flex;flex-wrap:wrap;gap:0;font-size:13px;line-height:1.1;margin:2px 0 1px}
 body.sober .stk{background:#2a252d;border-color:#3e3641}body.sober .stk.on{background:#3a3040;border-color:#b88fa3;transform:none;box-shadow:none}body.sober .stk.on .sn{color:#e2c1d2}
-/* ===== Fiches (formulaires) ===== */
+/* fiches (formulaires) */
 #sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:#4a2f4a55;backdrop-filter:blur(3px)}
 #sheet.open{display:flex}
 #sheet .pan{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#fffcfa;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #6b4a5a33;animation:up .25s ease-out}
@@ -185,7 +184,7 @@ body.sober #toast{background:#4a3a45}body.sober .mchip{background:#221e24;border
 i.in{background:#9fdcbc}i.out{background:#f2a7c3}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle}
 body.sober .op{border-color:#3a333c}body.sober .bigeur{background:none;color:#e2c1d2}body.sober .bigeur.neg{color:#ef9aa9}body.sober i.in{background:#6f9c86}body.sober i.out{background:#b88fa3}
 .tabs .tab{padding:9px 0 7px;font-size:12.5px}.tabs .tab .ic{font-size:15px}
-/* ===== Mode sobre ===== */
+/* mode sobre */
 body.sober{--ink:#e7e0e6;--mut:#a69ca8;--card:#2a252d;--grad:#b88fa3;background:#1d1a1f;background-image:none;color:var(--ink)}
 body.sober .card,body.sober .wday,body.sober .mday{background:#2a252d;border:1px solid #37303a;box-shadow:none;transform:none}
 body.sober .card::before,body.sober .card::after,body.sober .stick,body.sober .deco,body.sober .pi::before{display:none}
@@ -215,7 +214,7 @@ body.sober .timer{background:none;-webkit-background-clip:initial;color:#d8a9be}
 body.sober .chart div{background:#8e7584}
 body.sober .dot{filter:saturate(.8)}
 body.sober footer{color:#7f7680}
-/* Mode nuit : mêmes éléments décoratifs qu'en mode jour, couleurs adaptées */
+/* nuit */
 body.sober{background-color:#1d1a1f;background-image:radial-gradient(#2f2932 1.1px,transparent 1.2px),linear-gradient(180deg,#221d24 0%,#1d1a1f 30%,#1f1b24 100%);background-size:20px 20px,100% 100%;background-attachment:fixed}
 body.sober #page{background-color:#252128;background-image:linear-gradient(90deg,transparent 0 22px,#5a3a4a 22px 23.5px,transparent 23.5px),linear-gradient(#302a34 1px,transparent 1px),linear-gradient(90deg,#302a34 1px,transparent 1px);background-size:100% 100%,5mm 5mm,5mm 5mm;background-position:0 0,-1px -1px,-1px -1px;
  box-shadow:0 0 0 1px #37303a,4px 0 0 #221e25,7px 0 0 #37303a,9px 1px 0 #211d23,12px 2px 0 #332c36,6px 10px 30px #00000059}
@@ -249,9 +248,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:20px}
 .spd.out{opacity:.35}.spd.today{border-color:var(--pink)}
 .spd.done{background:#e3f6ec;border-color:#9fdcbc}.spd.plan{border-style:dashed;border-color:#f2a7c3;background:#fff5f9}.spd.miss{color:var(--mut)}
 body.sober .spd{background:#2a252d;border-color:#3e3641}body.sober .spd.done{background:#2d3a33;border-color:#6f9c86}body.sober .spd.plan{background:#33293a;border-color:#b88fa3}body.sober .spd.today{border-color:#d8a9be}
-/* Mode sobre : les cases cochées des formulaires restent visibles */
 body.sober .chip:not([class*=" c-"]) input:checked+span{background:#6e5562;border-color:#b88fa3;color:#fbf2f7}
-/* Fiche sport : familles de séances */
+/* fiche sport */
 .spg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .spgb{border:1.5px solid #eadff0;background:#fff;border-radius:14px;padding:8px 12px;font:inherit;font-weight:700;font-size:14px;color:var(--mut)}
 .spgb.on{border-color:#f2a7c3;color:var(--ink);background:#fff5f9}.spgb i{font-style:normal;color:#b0446f}
@@ -319,16 +317,11 @@ body.sober .hcard .stamp{box-shadow:0 0 0 3px #2a252d,0 0 0 4px #7a5468}
 .cdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .cdot.cat-Perso{background:#b89bf0}.cdot.cat-Maison{background:#ee8fb4}.cdot.cat-Administratif{background:#8fa9ea}.cdot.cat-Sport{background:#79c79b}.cdot.cat-Chat{background:#f0b45e}
 .rdv .rh{flex-basis:56px;padding:5px 0;font-size:13px}
-/* Sous-onglets (Calendrier : Mois / Semaine ; Progrès : Humeur / Sport) */
 .seg{display:flex;gap:4px;padding:4px;margin:14px 2px 4px;background:#f6edf3;border-radius:16px}
 .seg button{flex:1;border:0;background:none;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:14px;color:var(--mut)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px #b48aa533}
 body.sober .seg{background:#2a252d}body.sober .seg button.on{background:#4a3a45;color:#f3e9ef;box-shadow:none}
-/* ================================================================
-   Look « fait main » : une couleur principale (rose poudré), un accent
-   (lilas), des neutres chauds. Pas de dégradés, pas d'emoji en guise
-   d'icônes, moins de boîtes dans les boîtes.
-   ================================================================ */
+/* v2 */
 :root{--rose:#c2577f;--rose2:#e8b4c7;--lila:#8e74b3;--paper:#fffdf8;--line:#ead9e0;--ink:#3b3034;--mut:#8b7b82;--grad:#c2577f;--pink:#e8b4c7;
   --note:'Karla',-apple-system,BlinkMacSystemFont,sans-serif}
 body{font-family:var(--note);background-color:#f5ede7;background-image:radial-gradient(#e6d6dc 1px,transparent 1.2px);background-size:22px 22px}
@@ -339,25 +332,24 @@ header{padding-top:10px}
 .ibtn svg,.tab .ic svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ibtn svg{width:22px;height:22px}
 .dnsw{background:#f3e2c9}.dnsw.on{background:#4b4160}
-/* cartes : une feuille de papier, ombre légère, pas de boîtes dedans */
+/* cartes */
 .card{background:var(--paper);border:1px solid #efe2e6;box-shadow:1px 3px 0 #efe4e8,2px 8px 18px #8a5a6e14}
 #app .card h2{font-size:28px;font-weight:700;color:var(--ink)}
 .mut{color:var(--mut)}
-/* boutons : un seul plein par carte, le reste en traits fins ou en liens */
+/* boutons */
 .btn{background:transparent;color:var(--ink);border:1.5px solid #e3d0d8;border-radius:10px;font-weight:600}
 .btn.p{background:var(--rose);border-color:var(--rose);color:#fff}
 .btn.s{background:none;border:0;color:#8b6f7c;padding:4px 6px;font-size:13px;text-decoration:underline;text-decoration-color:#dcc3ce;text-underline-offset:3px}
 .btn.d{background:none;border-color:#eec5bd;color:#a14a3a}
 .fbtns .btn.s{text-decoration:none;border:1.5px solid #e3d0d8}
 .bar{background:#f1e5ea}.bar>i{background:var(--rose)}
-/* tampon de date : comme un tampon encreur */
+/* tampon */
 .stamp{background:none;color:var(--rose);border:2px solid var(--rose);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px #e9c2d1;transform:rotate(-7deg)}
 .hcard .stamp{box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px #e9c2d1}
 .stamp b,.stamp small{color:var(--rose)}
 .hmsg,.boost{background:none;font-family:var(--hand);font-size:23px;color:#9a4f6e;transform:none;padding:0}
 .boost{margin:8px 0}
 .nudge{background:none;border:0;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line);border-radius:0;padding:10px 2px;font-weight:500}
-/* chiffres : de la typo, pas des encadrés */
 .stat{background:none;padding:2px 0;min-width:0;flex:1 1 120px;font-size:13px;color:var(--mut)}
 .stat b{color:var(--ink);font-size:24px;margin-top:2px}
 .ins{background:none;border-radius:0;padding:7px 0;margin:0;border-bottom:1px dotted #e3cfd8}
@@ -372,11 +364,11 @@ header{padding-top:10px}
 .mood{border-color:#eadde3}.emo{border-color:#eadde3}.emo.on{background:#f8e7ee;border-color:var(--rose2);color:#8a3f5f}
 .rdv .rh{background:none;border-color:#e6cbd6;color:#9a4f6e}.rdv.next .rh{background:var(--rose);border-color:var(--rose);color:#fff}
 .chk{border-color:#d9bfcb}.chk.on{background:#9ccbb0;border-color:#9ccbb0}
-/* sous-onglets : texte souligné, comme dans un carnet */
+/* sous-onglets */
 .seg{background:none;padding:0;gap:18px;margin:10px 4px 0;border-bottom:1.5px solid var(--line);border-radius:0;justify-content:flex-start}
 .seg button{flex:0 0 auto;padding:8px 2px;border-radius:0;font-size:16px;margin-bottom:-1.5px;border-bottom:2.5px solid transparent}
 .seg button.on{background:none;box-shadow:none;color:var(--rose);border-bottom-color:var(--rose)}
-/* intercalaires : couleurs de papier, icônes au trait */
+/* onglets */
 .tab .ic{display:flex}.tab .ic svg{width:19px;height:19px;stroke-width:1.8}
 .tab.t0{background:#efc4d2}.tab.t1{background:#d9cdea}.tab.t2{background:#f3d9c2}.tab.t3{background:#cfe0d2}.tab.t4{background:#f1e4b8}
 .tab{color:#4b3a42}
