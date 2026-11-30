@@ -90,7 +90,10 @@ async def test_onglets(b):
     d = await Device.new(b, 'A')
     await d.add("L'<img src=x onerror=alert(1)>")
     tabs = await d.js("Object.keys(TABS)")
-    check('5 onglets', tabs == ['Accueil', 'Calendrier', 'To-do', 'Progrès', 'Budget'], tabs)
+    check('appli épurée : 3 onglets', tabs == ['Accueil', 'Calendrier', 'To-do'], tabs)
+    await d.js("S.mods={sport:true,menage:true,budget:true,humeur:true,journal:true};save();render()")
+    tabs = await d.js("[...document.querySelectorAll('.tab')].map(b=>b.innerText.trim())")
+    check('tous les suivis réactivés : 5 onglets', tabs == ['Accueil', 'Calendrier', 'To-do', 'Progrès', 'Budget'], tabs)
     for t in tabs + ['Mois', 'Semaine', 'Trophées', 'Sport', 'Réglages']:
         await d.js(f"go('{t}')")
         await d.wait(650)
@@ -260,7 +263,7 @@ async def test_sauvegardes_bloquees(b):
 async def test_sport(b):
     print('Sport et formulaires')
     d = await Device.new(b, 'A')
-    await d.js("go('Sport')")
+    await d.js("S.mods={sport:true,menage:true,budget:true,humeur:true,journal:true};save();go('Sport')")
     await d.wait(700)
     # Jour passé : la fiche propose « Fait », on choisit un type et une note
     await d.js("sportTap(add(TODAY(),-1))")
@@ -324,7 +327,7 @@ async def test_sport(b):
 async def test_menage(b):
     print('Calendrier ménage')
     d = await Device.new(b, 'A')
-    await d.js("go('To-do')")
+    await d.js("S.mods={sport:true,menage:true,budget:true,humeur:true,journal:true};save();go('To-do')")
     await d.wait(700)
     txt = await d.js("document.getElementById('app').innerText")
     check('le calendrier ménage est dans l’onglet To-do, ouvert', 'Calendrier ménage' in txt and await d.page.is_visible('.spd'))

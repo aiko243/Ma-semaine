@@ -149,7 +149,7 @@ function restorePrev(){const p=prevInfo();if(!p)return;if(!confirm('Remplacer le
   S=JSON.parse(p.data);S._reset=0;save();push(true,true);render();alert('C’est fait')}
 function syncUI(){statUI();const el=document.getElementById('syncCard');
   if(el){const v=[syncVal('sy_em'),syncVal('sy_pw')];el.innerHTML=syncInner();const e2=document.getElementById('sy_em'),p2=document.getElementById('sy_pw');if(e2&&v[0])e2.value=v[0];if(p2&&v[1])p2.value=v[1]}
-  const f=document.querySelector('footer');if(f)f.textContent=SY.st==='on'?'Daily Journal · tes données sont synchronisées ☁️':'Daily Journal · tes données restent dans ce navigateur. Pense à sauvegarder 💾'}
+  const f=document.querySelector('footer');if(f)f.textContent=SY.st==='on'?'Daily Journal · tes données sont synchronisées':'Daily Journal · tes données restent dans ce navigateur. Pense à sauvegarder de temps en temps.'}
 function resetAll(){if(!confirm(SY.st==='on'?'Tout effacer, sur cet appareil ET sur tes autres appareils ? Pense à sauvegarder avant.':'Tout effacer ? Pense à sauvegarder avant.'))return;
   try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}localStorage.removeItem(K);if(SY.st==='on')lss('maSemaine_forcePush','1');try{sessionStorage.setItem('maSemaine_tab',tab)}catch(e){}location.reload()}
 

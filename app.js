@@ -141,23 +141,33 @@ function vAccueil(){const ds=curDay,isT=ds===TODAY(),d=P(ds),all=tasksOn(ds),rt=
   <div class="hmsg">${isT?{matin:'Bonjour. ',aprem:'',soir:'Bonsoir. '}[MOMENT()]:''}${isT&&MOMENT()==='soir'?'Comment s’est passée ta journée ?':MSG[d.getDate()%MSG.length]}</div>
   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="bar sp" style="height:8px"><i style="width:${pc}%"></i></div><span class="mut">${done}/${all.length}</span></div></div>
   ${F.id&&S.tasks.some(x=>x.id==F.id)?`<div class="nudge"><span class="sp">🎯 ${esc(S.tasks.find(x=>x.id==F.id).title)}</span><button class="btn s" onclick="go('Focus')">Reprendre</button></div>`:''}
-  ${isT&&MOMENT()==='soir'?journalCard(ds,'acc-jr-soir'):''}
-  ${isT&&P(ds).getDay()===0&&!bilanFait(monday(ds))?`<div class="nudge"><span class="sp">C'est dimanche : 5 minutes pour ton bilan ?</span><button class="btn s" onclick="curWeek=monday(TODAY());goOpen('Semaine','bilan')">Mon bilan</button></div>`:''}
+  ${isT&&MOMENT()==='soir'?(MOD('journal')?journalCard(ds,'acc-jr-soir'):moodQuick(ds,'acc-jr-soir')):''}
+  ${MOD('journal')&&isT&&P(ds).getDay()===0&&!bilanFait(monday(ds))?`<div class="nudge"><span class="sp">C'est dimanche : 5 minutes pour ton bilan ?</span><button class="btn s" onclick="curWeek=monday(TODAY());goOpen('Bilan','bilan')">Mon bilan</button></div>`:''}
   ${rdvCard(ds)}
-  ${isT?backupCard()+catAlerts():''}
-  ${isT&&S.men[ds]==='p'?`<div class="nudge"><span class="sp">Ménage prévu aujourd'hui${calLabel('men',ds)?' : '+esc(calLabel('men',ds)):''}</span><button class="btn s" onclick="calTap('men',TODAY(),'d')">C'est fait</button></div>`:''}
-  ${isT&&S.sport[ds]==='p'?`<div class="nudge"><span class="sp">Sport prévu aujourd'hui</span><button class="btn s" onclick="sportToday()">C'est fait</button></div>`:''}
+  ${isT?backupCard()+(MOD('budget')?catAlerts():''):''}
+  ${MOD('menage')&&isT&&S.men[ds]==='p'?`<div class="nudge"><span class="sp">Ménage prévu aujourd'hui${calLabel('men',ds)?' : '+esc(calLabel('men',ds)):''}</span><button class="btn s" onclick="calTap('men',TODAY(),'d')">C'est fait</button></div>`:''}
+  ${MOD('sport')&&isT&&S.sport[ds]==='p'?`<div class="nudge"><span class="sp">Sport prévu aujourd'hui</span><button class="btn s" onclick="sportToday()">C'est fait</button></div>`:''}
   <div class="card"${FA('acc-rout',rt.length?`${rdone}/${rt.length} faites`+(rt.filter(t=>!isDone(t,ds)).length?' · reste : '+firstTitles(rt.filter(t=>!isDone(t,ds))):' · tout est fait'):'Pas de routine ce jour-là')}><div class="row"><h2 style="margin:0">Ma routine</h2><span class="sp"></span><span class="lbl">${rdone}/${rt.length}</span></div>
   <div style="margin-top:8px">${rt.map(t=>routineLine(t,ds)).join('')||'<p class="mut">Pas de routine ce jour-là.</p>'}</div>
   <div style="margin-top:8px"><button class="btn s" onclick="goOpen('To-do','rout')">Gérer mes routines</button></div></div>
   <div class="card"${FA('acc-todo',tk.length?`${tk.filter(t=>isDone(t,ds)).length}/${tk.length} faites`+(tk.filter(t=>!isDone(t,ds)).length?' · '+firstTitles(tk.filter(t=>!isDone(t,ds))):''):'Rien d’autre de prévu')}><div class="row"><h2 style="margin:0">To-do du jour</h2><span class="sp"></span><button class="btn s" onclick="dayMenu()" aria-label="Plus d’options" style="margin-right:6px">⋯</button><button class="btn" onclick="newTask({date:curDay})">+ Ajouter</button></div>
-  ${tk.map(t=>miniRow(t,ds)).join('')||'<p class="mut">Rien d\'autre de prévu, profite</p>'}
+  ${tk.map(t=>miniRow(t,ds)).join('')||'<p class="mut">Rien d\'autre de prévu.</p>'}
 </div>
-  ${isT&&MOMENT()==='soir'?'':journalCard(ds)}
+  ${isT&&MOMENT()==='soir'?'':(MOD('journal')?journalCard(ds):moodQuick(ds))}
   <div class="card"${FA('acc-pi',(()=>{const f=S.postits.filter(n=>n.t.trim());return f.length?f.length+' post-it · '+f[0].t.trim().split('\n')[0].slice(0,40):'Aucune note'})())}><div class="row"><h2 style="margin:0">Pense-bête</h2><span class="sp"></span><button class="btn" onclick="addPostit()">+ Post-it</button></div>
   <div class="postits">${S.postits.map(n=>`<div class="pi c${n.c}"><button class="x" onclick="delPostit(${n.id})">✕</button><textarea placeholder="Note ici..." oninput="S.postits.find(x=>x.id==${n.id}).t=this.value;save();growPi(this)">${esc(n.t)}</textarea></div>`).join('')}</div></div>`}
 /* Journal : humeur, émotions, texte libre, 3 choses positives, victoire, intention pour demain. S.journal[date] */
 if(!S.journal)S.journal={};
+/* Modules qu'on peut réactiver dans Réglages (désactivés par défaut : appli épurée) */
+if(!S.mods)S.mods={};
+const MOD=k=>!!(S.mods&&S.mods[k]);
+const MODS=[['journal','Journal détaillé','Émotions, texte, 3 choses positives, victoire, intention, bilan du dimanche'],['humeur','Statistiques d’humeur','Graphiques, année en pixels, séries, badges'],['sport','Sport','Calendrier des séances et poids'],['menage','Suivi du ménage','Calendrier du ménage et « fait il y a X jours »'],['budget','Budget & achats','Dépenses, envies d’achat, courses du chat']];
+function setMod(k,v){S.mods[k]=v;if(!v)delete S.mods[k];save();render()}
+/* Humeur en un geste (+ une ligne facultative) */
+function moodQuick(ds,fk='acc-jr'){const j=S.journal[ds]||{},m=moodOf(ds),isT=ds===TODAY();
+  return `<div class="card"${FA(fk,m?m[1]+' '+m[2]+(j.n?' · '+j.n.split('\n')[0].slice(0,40):''):(isT?'Comment tu te sens ?':'Rien de noté'))}><h2 style="margin:0">${isT?'Mon humeur':'Mon humeur ce jour-là'}</h2>
+  <div class="moods" style="margin-top:12px">${MOODS.map(([v,e,n])=>`<button class="mood ${j.m===v?'on':''}" style="--mc:${MOODC[v]}" onclick="jMood('${ds}',${v})"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
+  ${j.m||j.n?`<input class="jl" style="margin-top:10px" value="${esc(j.n||'')}" placeholder="Un mot sur ta journée (facultatif)" oninput="jSet('${ds}','n',this.value)">`:''}</div>`}
 const MOODS=[[1,'😣','Très dur'],[2,'😕','Bof'],[3,'😐','Moyen'],[4,'🙂','Bien'],[5,'🥰','Super']];
 const MOODC=['','#b9c8f2','#cdb6f4','#f6dca9','#f6b8cf','#ee8fb4'];
 const EMOS=[['calme','😌','Calme'],['fiere','🦋','Fière'],['merci','🙏','Reconnaissante'],['motiv','⚡','Motivée'],['joie','😄','Joyeuse'],['aimee','💞','Aimée'],
@@ -296,8 +306,8 @@ function searchRun(q){q=norm(q).trim();const el=document.getElementById('sres');
   (S.bud.tx||[]).forEach(x=>{if(norm(x.note).includes(q)||norm(x.cat).includes(q))r.push(['💶',(x.note||x.cat),fr(x.d)+' · '+eur(x.amt),`openRes('b',${x.id})`])});
   el.innerHTML=r.length?r.slice(0,40).map(x=>`<button class="sr" onclick="${x[3]}"><span style="font-size:20px">${x[0]}</span><span class="sp"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></button>`).join(''):'<p class="mut">Rien trouvé</p>'}
 function goOpen(t,k){if(k){FOLD[k]=1;saveFold()}closeSheet();go(t)}
-function openRes(k,id){if(k==='t'){const t=S.tasks.find(x=>x.id==id);if(t.recur)goOpen('To-do','rout');else if(t.date){curDay=t.date;goOpen('Accueil','acc-todo')}else goOpen('To-do',t.cat==='Maison'?'todo-men':'todo-gen')}
-  else if(k==='w')goOpen('Budget','ach-wish');else if(k==='p')goOpen('Accueil','acc-pi');else if(k==='b'){const x=S.bud.tx.find(y=>y.id==id);budMonth=x.d.slice(0,7);goOpen('Budget','bud-ops')}}
+function openRes(k,id){if(k==='t'){const t=S.tasks.find(x=>x.id==id);if(t.recur)goOpen('To-do','rout');else if(t.date){curDay=t.date;goOpen('Accueil','acc-todo')}else goOpen('To-do',t.cat==='Maison'&&MOD('menage')?'todo-men':'todo-gen')}
+  else if(k==='w'){if(!MOD('budget'))setMod('budget',true);goOpen('Budget','ach-wish')}else if(k==='p')goOpen('Accueil','acc-pi');else if(k==='b'){if(!MOD('budget'))setMod('budget',true);const x=S.bud.tx.find(y=>y.id==id);budMonth=x.d.slice(0,7);goOpen('Budget','bud-ops')}}
 function copyDay(){dateSheet('Copier vers quel jour ?',add(curDay,1),to=>{S.tasks.filter(t=>!t.recur&&t.date===curDay).forEach(t=>S.tasks.push({...t,id:uid(),date:to,subs:(t.subs||[]).map(x=>({...x}))}));save();curDay=to;render()})}
 
 const MENAGE=[['Aspirateur',30,7],['Serpillière',25,14],['Poussière',15,14],['Salle de bain',20,7],['Toilettes',10,7],['Cuisine & plan de travail',20,7],['Changer les draps',15,14],['Vitres',30,30],['Nettoyer le frigo',20,30],['Sortir les poubelles',5,3],['Ranger le salon',20,7],['Ranger la chambre',20,7]];
@@ -316,12 +326,13 @@ function todoGroups(list){const td=TODAY(),pr=(a,b)=>((b.prio?1:0)-(a.prio?1:0))
   if(und.length)h+=`<div class="tgh">🗂️ Sans date</div>`+und.map(row).join('');
   let last='';fut.forEach(t=>{if(t.date!==last){last=t.date;h+=`<div class="tgh">📅 ${lab(t.date)}</div>`}h+=row(t)});
   return{h,n:und.length+late.length+fut.filter(t=>!isDone(t,t.date)).length,open:[...late,...und,...fut.filter(t=>!isDone(t,t.date))]}}
-function vTodo(){const td=TODAY(),one=S.tasks.filter(t=>!t.recur&&(!t.date||t.date>=td||!isDone(t,t.date))),men=one.filter(t=>t.cat==='Maison'),l=one.filter(t=>t.cat!=='Maison');
+function vTodo(){const td=TODAY(),one=S.tasks.filter(t=>!t.recur&&(!t.date||t.date>=td||!isDone(t,t.date))),men=MOD('menage')?one.filter(t=>t.cat==='Maison'):[],l=MOD('menage')?one.filter(t=>t.cat!=='Maison'):one;
+  if(!MOD('menage')){const G=todoGroups(l);return `<div class="card"${FA('todo-gen',G.n?G.n+' à faire · '+firstTitles(G.open):'Rien en attente')}><div class="row"><h2 style="margin:0">Ma to-do</h2><span class="sp"></span><button class="btn p" onclick="newTask()">+ Ajouter</button></div>
+  ${G.h||'<p class="mut">Rien en attente.</p>'}</div>${routinesCard()}`}
   const G=todoGroups(l),M=todoGroups(men),have=new Set(M.open.map(t=>t.title));
   const sum=(g,empty)=>g.n?g.n+' à faire · '+firstTitles(g.open):empty;
   return `<div class="card"${FA('todo-gen',sum(G,'Rien en attente'))}><div class="row"><h2 style="margin:0">Ma to-do générale</h2><span class="sp"></span><button class="btn p" onclick="newTask()">+ Ajouter</button></div>
-  <div class="mut">Tout ce que tu as à faire, avec ou sans date. Une tâche avec une date apparaît aussi dans ce jour-là, et inversement.</div>
-  ${G.h||'<p class="mut">Rien en attente, bravo</p>'}</div>
+    ${G.h||'<p class="mut">Rien en attente, bravo</p>'}</div>
   ${menCard()}
   <div class="card"${FA('todo-men',M.n?M.n+' à faire'+(M.open.some(t=>t.dur)?' · environ '+M.open.reduce((a,t)=>a+(t.dur||0),0)+' min':'')+' · '+firstTitles(M.open):'Rien à faire côté ménage')}><div class="row"><h2 style="margin:0">To-do ménage</h2><span class="sp"></span><button class="btn p" onclick="newTask({cat:'Maison'})">+ Ajouter</button></div>
   <div class="mut">Tes tâches de la maison, avec ou sans date. L'appli retient quand tu as fait chaque chose.</div>
@@ -582,7 +593,9 @@ function vChat(){return catAlerts()+`<div class="card"${FA('ach-chat',(()=>{cons
   ${S.cat.map(it=>{const c=catInfo(it),last=[...it.buys].sort().pop();return `<div class="task"><div class="sp"><div class="tt">${esc(it.name)}</div><div class="mut">${last?'Dernier achat : '+fr(last):'Jamais acheté encore'}${c.avg?` · tous les ~${c.avg} jours · prochain vers le ${P(c.next).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:''}</div>
   <div class="row" style="margin-top:6px"><button class="btn p" onclick="S.cat.find(x=>x.id==${it.id}).buys.push(TODAY());save();render()">🛒 Acheté</button><button class="btn s" onclick="catBuyOn(${it.id})">Autre date</button><button class="btn s" onclick="if(confirm('Supprimer ?')){S.cat=S.cat.filter(x=>x.id!=${it.id});save();render()}">Supprimer</button></div></div></div>`}).join('')}</div>`}
 
-function vReglages(){const ns=notifState();return `<div class="card"><h2>Alertes</h2>
+function vReglages(){const ns=notifState();return `<div class="card"><h2>Ce que j’affiche</h2><div class="mut">L’appli garde l’essentiel. Coche un suivi pour le faire revenir : tes anciennes données sont toujours là.</div>
+  ${MODS.map(([k,n,d])=>`<label class="modr"><input type="checkbox" ${MOD(k)?'checked':''} onchange="setMod('${k}',this.checked)"><span class="sp"><b>${n}</b><small>${d}</small></span></label>`).join('')}</div>
+  <div class="card"><h2>Alertes</h2>
   <div class="mut">Un rappel 10 minutes avant et à l'heure de tes tâches avec une heure, et à la fin du minuteur Focus.</div>
   <div class="alert" style="margin-top:10px">Ça marche quand l'appli est ouverte ou vient d'être quittée. Si l'iPad la met en veille, les alertes ne partent plus : pour un rappel important, utilise aussi Rappels d'Apple.</div>
   ${ns==='granted'?'<p><b>✅ Alertes activées</b></p>':ns==='denied'?'<p class="mut">Alertes refusées. Pour les réactiver : Réglages de l\'iPad → Notifications → Daily Journal.</p>':`<button class="btn p" style="width:100%" onclick="askNotif()">Autoriser les alertes</button>`}</div>
@@ -600,20 +613,37 @@ function backupCard(){if(window.SYNC_ON)return'';const now=Date.now(),last=S.las
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.tasks)throw 0;if(confirm('Remplacer les données de cet appareil par celles du fichier ?'+(SY.st==='on'?' Elles seront aussi envoyées sur tes autres appareils.':'')+'\n\nUne copie de tes données actuelles est gardée dans Réglages → Version précédente.')){try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}S=d;save();render();alert('Importé !')}}catch(e){alert('Fichier non reconnu 😕')}};r.readAsText(f)}
 
 const TITLES={Calendrier:'Mon calendrier','Progrès':'Mes progrès',Accueil:'Mon récap',Mois:'Mon mois',Semaine:'Ma semaine','To-do':'À faire',Focus:'Mon focus','Trophées':'Mes trophées',Sport:'Mon sport',Budget:'Budget & achats','Réglages':'Mes réglages'};
-const HIDDEN={Focus:['🎯',vFocus],'Réglages':['⚙️',vReglages]};
+const HIDDEN={Focus:['🎯',vFocus],'Réglages':['⚙️',vReglages],Bilan:['',()=>bilanCard(monday(curWeek))]};
 let calView='mois',progView='moi';
 const seg=(cur,opts,fn)=>`<div class="seg">${opts.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="${fn}='${k}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`;
-const vCal=()=>seg(calView,[['mois','Mois'],['semaine','Semaine']],'calView')+(calView==='semaine'?vSemaine():vMois());
-const vProg=()=>seg(progView,[['moi','Humeur'],['sport','💪 Sport']],'progView')+(progView==='sport'?vSport():vProgres());
+let selDay=TODAY();
+function calPick(ds){selDay=ds;curMonth=ds.slice(0,7);render()}
+function calShift(n){const[y,m]=curMonth.split('-').map(Number),d=new Date(y,m-1+n,1);curMonth=iso(d).slice(0,7);selDay=curMonth===TODAY().slice(0,7)?TODAY():iso(d);render()}
+const calItems=ds=>S.tasks.filter(t=>!t.recur&&t.date===ds).sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);
+function vCal(){if(selDay.slice(0,7)!==curMonth)selDay=curMonth===TODAY().slice(0,7)?TODAY():curMonth+'-01';
+  const[y,m]=curMonth.split('-').map(Number),start=monday(curMonth+'-01'),td=TODAY(),cells=[];
+  for(let i=0;i<42;i++){const ds=add(start,i),out=ds.slice(0,7)!==curMonth;if(i===35&&out)break;const n=calItems(ds).length,mo=moodOf(ds);
+    cells.push(`<button class="cd ${out?'out':''} ${ds===td?'today':''} ${ds===selDay?'sel':''}" onclick="calPick('${ds}')" ${mo&&!out?`style="--mc:${MOODC[mo[0]]}77"`:''}><b>${P(ds).getDate()}</b><i>${n?'•'.repeat(Math.min(n,3)):''}</i></button>`)}
+  const wk=monday(selDay),days=[...Array(7)].map((_,i)=>add(wk,i));
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap"><button class="btn s" onclick="calShift(-1)" aria-label="Mois précédent">‹</button><h2 class="sp" style="margin:0;text-align:center;text-transform:capitalize;font-size:24px">${MOIS[m-1]} ${y}</h2><button class="btn s" onclick="calShift(1)" aria-label="Mois suivant">›</button></div>
+  ${curMonth!==td.slice(0,7)?`<div style="text-align:center"><button class="btn s" onclick="selDay=TODAY();curMonth=TODAY().slice(0,7);render()">Revenir à aujourd'hui</button></div>`:''}
+  <div class="cgrid">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells.join('')}</div></div>
+  <div class="card"><div class="row" style="flex-wrap:nowrap"><button class="btn s" onclick="calPick(add(selDay,-7))" aria-label="Semaine précédente">‹</button><h2 class="sp" style="margin:0;text-align:center">Semaine ${isoWeek(wk).w}</h2><button class="btn s" onclick="calPick(add(selDay,7))" aria-label="Semaine suivante">›</button></div>
+  <div class="agenda">${days.map(ds=>{const l=calItems(ds);return `<div class="ag ${ds===selDay?'sel':''} ${ds===td?'today':''}"><button class="agd" onclick="calPick('${ds}')"><b>${P(ds).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</b><span>${P(ds).getDate()}</span></button>
+    <div class="agl">${l.map(t=>`<button class="agi ${isDone(t,ds)?'dn':''}" onclick="editTask(${t.id})">${t.time?`<em>${hh(t.time)}</em>`:''}${esc(t.title)}</button>`).join('')||'<span class="mut">—</span>'}${ds===selDay?`<button class="btn s" style="align-self:flex-start;padding-left:0" onclick="newTask({date:'${ds}'})">+ Ajouter</button>`:''}</div></div>`}).join('')}</div>
+  <div class="mut" style="margin-top:10px">Touche un jour du mois pour voir sa semaine. Les routines restent sur l’accueil.</div></div>`}
+const vProg=()=>{const o=[];if(MOD('humeur'))o.push(['moi','Humeur & séries']);if(MOD('sport'))o.push(['sport','Sport']);if(!o.length)return'<div class="card"><p class="mut">Rien à afficher ici. Tu peux réactiver des suivis dans Réglages.</p></div>';if(!o.some(x=>x[0]===progView))progView=o[0][0];return(o.length>1?seg(progView,o,'progView'):'')+(progView==='sport'?vSport():vProgres())};
 const IC={
  Accueil:'<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4.3l8.4 6.8"/><path d="M5.6 9.8v9.6c0 .4.3.7.7.7h3.9v-5.4h3.6v5.4h3.9c.4 0 .7-.3.7-.7V9.7"/></svg>',
  Calendrier:'<svg viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.2"/><path d="M3.8 9.9h16.5M8.2 3.4v3.4M15.9 3.3v3.5"/><path d="M8 13.6h.1M12 13.5h.1M16 13.6h.1M8 17.1h.1M12 17h.1"/></svg>',
  'To-do':'<svg viewBox="0 0 24 24"><path d="M9.6 6.4h10.3M9.7 12.1h10.1M9.6 17.7h7.2"/><path d="m3.6 6.3 1.4 1.4 2.4-2.8M3.7 12l1.3 1.4 2.5-2.9"/><circle cx="5.4" cy="17.7" r="1.3"/></svg>',
  'Progrès':'<svg viewBox="0 0 24 24"><path d="M12 20.4v-8.6"/><path d="M12 12.6c-.3-3.6-2.6-5.7-6.6-5.8.1 3.7 2.5 5.9 6.6 5.8z"/><path d="M12.1 10.4c.6-3.4 2.9-5.4 6.6-5.4-.3 3.6-2.6 5.5-6.6 5.4z"/></svg>',
  Budget:'<svg viewBox="0 0 24 24"><path d="M4.2 7.4h14.6c.7 0 1.2.5 1.2 1.2v10c0 .7-.5 1.2-1.2 1.2H5.4c-.7 0-1.2-.5-1.2-1.2V6.7c0-.8.6-1.4 1.4-1.4h10.6"/><path d="M15.9 13.6h.1"/></svg>'};
-const TABS={Accueil:[IC.Accueil,vAccueil],Calendrier:[IC.Calendrier,vCal],'To-do':[IC['To-do'],vTodo],'Progrès':[IC['Progrès'],vProg],Budget:[IC.Budget,()=>vBudget()+vAchats()]};
+const ALLTABS={Accueil:[IC.Accueil,vAccueil],Calendrier:[IC.Calendrier,vCal],'To-do':[IC['To-do'],vTodo],'Progrès':[IC['Progrès'],vProg],Budget:[IC.Budget,()=>vBudget()+vAchats()]};
+let TABS=ALLTABS;
+function tabsNow(){const t={Accueil:ALLTABS.Accueil,Calendrier:ALLTABS.Calendrier,'To-do':ALLTABS['To-do']};if(MOD('humeur')||MOD('sport'))t['Progrès']=ALLTABS['Progrès'];if(MOD('budget'))t.Budget=ALLTABS.Budget;return t}
 /* anciens noms d'onglets → nouvel onglet + vue */
-const ALIAS={Mois:['Calendrier',()=>calView='mois'],Semaine:['Calendrier',()=>calView='semaine'],'Trophées':['Progrès',()=>progView='moi'],Sport:['Progrès',()=>progView='sport'],Routines:['To-do',()=>0],Achats:['Budget',()=>0],Jour:['Accueil',()=>0]};
+const ALIAS={Mois:['Calendrier',()=>0],Semaine:['Calendrier',()=>0],'Trophées':['Progrès',()=>progView='moi'],Sport:['Progrès',()=>progView='sport'],Routines:['To-do',()=>0],Achats:['Budget',()=>0],Jour:['Accueil',()=>0]};
 const unalias=t=>{if(ALIAS[t]){ALIAS[t][1]();return ALIAS[t][0]}return t};
 let turning=false;
 function go(t){t=unalias(t);if(t===tab){render();scrollTo(0,0);return}const keys=Object.keys(TABS).concat(Object.keys(HIDDEN)),fwd=keys.indexOf(t)>keys.indexOf(tab),pg=document.getElementById('page');
@@ -640,4 +670,4 @@ function snap(msg){const now=Date.now();if(now-lastSnap<400)return;lastSnap=now;
   el.innerHTML=`<span>${msg}</span><button onclick="undo()">Annuler</button>`;el.classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{el.classList.remove('show');UNDO=null},6000)}
 function undo(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();const el=document.getElementById('toast');if(el)el.classList.remove('show');render()}
 function growPi(e){e.style.height='auto';e.style.height=Math.max(104,Math.ceil(e.scrollHeight/26)*26)+'px'}
-function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};tab=unalias(tab);if(!TABS[tab]&&!HIDDEN[tab])tab='Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(TABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();try{document.querySelectorAll('.tlw').forEach(w=>{if(!w.offsetParent)return;w.scrollTop=(TLS&&TLS.ds===w.dataset.ds)?TLS.top:+w.dataset.start;TLS={ds:w.dataset.ds,top:w.scrollTop}})}catch(e){}}
+function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};TABS=tabsNow();tab=unalias(tab);if(!ALLTABS[tab]&&!HIDDEN[tab])tab='Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(ALLTABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();try{document.querySelectorAll('.tlw').forEach(w=>{if(!w.offsetParent)return;w.scrollTop=(TLS&&TLS.ds===w.dataset.ds)?TLS.top:+w.dataset.start;TLS={ds:w.dataset.ds,top:w.scrollTop}})}catch(e){}}
