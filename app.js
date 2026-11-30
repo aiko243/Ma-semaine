@@ -295,7 +295,7 @@ function searchRun(q){q=norm(q).trim();const el=document.getElementById('sres');
   S.postits.forEach(n=>{if(norm(n.t).includes(q))r.push(['💖',n.t.split('\n')[0].slice(0,50),'Post-it',`openRes('p',${n.id})`])});
   (S.bud.tx||[]).forEach(x=>{if(norm(x.note).includes(q)||norm(x.cat).includes(q))r.push(['💶',(x.note||x.cat),fr(x.d)+' · '+eur(x.amt),`openRes('b',${x.id})`])});
   el.innerHTML=r.length?r.slice(0,40).map(x=>`<button class="sr" onclick="${x[3]}"><span style="font-size:20px">${x[0]}</span><span class="sp"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></button>`).join(''):'<p class="mut">Rien trouvé 🌸</p>'}
-function goOpen(t,k){if(k){FOLD[k]=1;saveFold()}closeSheet();if(tab===t)render();else go(t)}
+function goOpen(t,k){if(k){FOLD[k]=1;saveFold()}closeSheet();go(t)}
 function openRes(k,id){if(k==='t'){const t=S.tasks.find(x=>x.id==id);if(t.recur)goOpen('To-do','rout');else if(t.date){curDay=t.date;goOpen('Accueil','acc-todo')}else goOpen('To-do',t.cat==='Maison'?'todo-men':'todo-gen')}
   else if(k==='w')goOpen('Budget','ach-wish');else if(k==='p')goOpen('Accueil','acc-pi');else if(k==='b'){const x=S.bud.tx.find(y=>y.id==id);budMonth=x.d.slice(0,7);goOpen('Budget','bud-ops')}}
 function copyDay(){dateSheet('Copier vers quel jour ?',add(curDay,1),to=>{S.tasks.filter(t=>!t.recur&&t.date===curDay).forEach(t=>S.tasks.push({...t,id:uid(),date:to,subs:(t.subs||[]).map(x=>({...x}))}));save();curDay=to;render()})}
@@ -367,9 +367,8 @@ function chart(data,lab){const mx=Math.max(1,...data.map(d=>d[1]));return `<div 
 function vProgres(){const nd=Object.keys(S.done).length,wc=weekCounts(8);
   const B=[[1,'🌱 Premier pas'],[5,'🍓 5 petites victoires'],[20,'🌸 20 tâches'],[50,'🦋 50 tâches'],[100,'👑 100 tâches']].filter(b=>nd>=b[0]);
   const focusH=S.hist.filter(h=>h.real!=null&&h.est);
-  return `<div class="card"><h2>⭐ Étoiles et badges</h2><div class="row"><div class="stat">Étoiles<b>${S.stars} ⭐</b></div><div class="stat">Tâches faites<b>${nd}</b></div></div>
+  return moodCard()+`<div class="card"><h2>⭐ Étoiles et badges</h2><div class="row"><div class="stat">Étoiles<b>${S.stars} ⭐</b></div><div class="stat">Tâches faites<b>${nd}</b></div></div>
   <p><b>Mes badges</b></p>${B.map(b=>`<span class="badge">${b[1]}</span>`).join('')||'<span class="mut">Ton premier badge arrive vite !</span>'}</div>
-  ${moodCard()}
   <div class="card"><h2>📈 Tâches faites par semaine</h2><div class="mut">Tes 8 dernières semaines.</div>${chart(wc,w=>P(w).getDate()+'/'+(P(w).getMonth()+1))}</div>
   <div class="card"${FA('tr-ser',(()=>{const r=S.tasks.filter(t=>t.recur).map(t=>[t,streak(t)]).sort((a,b)=>b[1]-a[1]);return r.length&&r[0][1]?`Meilleure série : ${r[0][0].title} 🔥 ${r[0][1]}`:'Pas encore de série en cours'})())}><h2>🔥 Mes séries</h2>${S.tasks.filter(t=>t.recur).map(t=>`<div class="task"><span class="sp">${esc(t.title)}</span><span class="pill">🔥 ${streak(t)}</span></div>`).join('')||'<p class="mut">Ajoute des routines pour voir tes séries.</p>'}</div>
   <div class="card"${FA('tr-est',focusH.length?focusH.length+' mesure'+(focusH.length>1?'s':'')+' · '+focusH.filter(h=>h.real<=h.est).length+' dans les temps 💪':'Pas encore de focus terminé')}><h2>⏱️ Estimé vs réel</h2><div class="mut">En mode focus, tu vois si tu estimes bien tes durées.</div>
@@ -600,11 +599,18 @@ function backupCard(){if(window.SYNC_ON)return'';const now=Date.now(),last=S.las
   <div class="row"><button class="btn p" onclick="exportData()">Sauvegarder maintenant</button><button class="btn s" onclick="S.backupSnooze=Date.now()+2*864e5;save();render()">Plus tard</button></div></div>`}
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.tasks)throw 0;if(confirm('Remplacer les données de cet appareil par celles du fichier ?'+(SY.st==='on'?' Elles seront aussi envoyées sur tes autres appareils.':'')+'\n\nUne copie de tes données actuelles est gardée dans Réglages → Version précédente.')){try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}S=d;save();render();alert('Importé ! 🎉')}}catch(e){alert('Fichier non reconnu 😕')}};r.readAsText(f)}
 
-const TITLES={Accueil:'Mon récap',Mois:'Mon mois',Semaine:'Ma semaine','To-do':'À faire',Focus:'Mon focus','Trophées':'Mes trophées',Sport:'Mon sport',Budget:'Budget & achats','Réglages':'Mes réglages'};
-const HIDDEN={Focus:['🎯',vFocus]};
-const TABS={Accueil:['🏡',vAccueil],Mois:['🗓️',vMois],Semaine:['📆',vSemaine],'To-do':['📝',vTodo],'Trophées':['🏆',vProgres],Sport:['💪',vSport],Budget:['💶',()=>vBudget()+vAchats()],'Réglages':['💾',vReglages]};
+const TITLES={Calendrier:'Mon calendrier','Progrès':'Mes progrès',Accueil:'Mon récap',Mois:'Mon mois',Semaine:'Ma semaine','To-do':'À faire',Focus:'Mon focus','Trophées':'Mes trophées',Sport:'Mon sport',Budget:'Budget & achats','Réglages':'Mes réglages'};
+const HIDDEN={Focus:['🎯',vFocus],'Réglages':['⚙️',vReglages]};
+let calView='mois',progView='moi';
+const seg=(cur,opts,fn)=>`<div class="seg">${opts.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="${fn}='${k}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`;
+const vCal=()=>seg(calView,[['mois','🗓️ Mois'],['semaine','📆 Semaine']],'calView')+(calView==='semaine'?vSemaine():vMois());
+const vProg=()=>seg(progView,[['moi','💗 Humeur'],['sport','💪 Sport']],'progView')+(progView==='sport'?vSport():vProgres());
+const TABS={Accueil:['🏡',vAccueil],Calendrier:['🗓️',vCal],'To-do':['📝',vTodo],'Progrès':['🌱',vProg],Budget:['💶',()=>vBudget()+vAchats()]};
+/* anciens noms d'onglets → nouvel onglet + vue */
+const ALIAS={Mois:['Calendrier',()=>calView='mois'],Semaine:['Calendrier',()=>calView='semaine'],'Trophées':['Progrès',()=>progView='moi'],Sport:['Progrès',()=>progView='sport'],Routines:['To-do',()=>0],Achats:['Budget',()=>0],Jour:['Accueil',()=>0]};
+const unalias=t=>{if(ALIAS[t]){ALIAS[t][1]();return ALIAS[t][0]}return t};
 let turning=false;
-function go(t){if(t===tab){scrollTo(0,0);return}const keys=Object.keys(TABS).concat(Object.keys(HIDDEN)),fwd=keys.indexOf(t)>keys.indexOf(tab),pg=document.getElementById('page');
+function go(t){t=unalias(t);if(t===tab){render();scrollTo(0,0);return}const keys=Object.keys(TABS).concat(Object.keys(HIDDEN)),fwd=keys.indexOf(t)>keys.indexOf(tab),pg=document.getElementById('page');
   const anim=pg&&pg.cloneNode&&!turning&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   let ov=null;
   if(anim&&fwd){scrollTo(0,0);ov=pg.cloneNode(true);ov.removeAttribute('id');ov.className='turn';ov.style.height=Math.min(pg.offsetHeight,innerHeight+200)+'px';
@@ -628,4 +634,4 @@ function snap(msg){const now=Date.now();if(now-lastSnap<400)return;lastSnap=now;
   el.innerHTML=`<span>${msg}</span><button onclick="undo()">Annuler</button>`;el.classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{el.classList.remove('show');UNDO=null},6000)}
 function undo(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();const el=document.getElementById('toast');if(el)el.classList.remove('show');render()}
 function growPi(e){e.style.height='auto';e.style.height=Math.max(104,Math.ceil(e.scrollHeight/26)*26)+'px'}
-function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};if(!TABS[tab]&&!HIDDEN[tab])tab=tab==='Routines'?'To-do':tab==='Achats'?'Budget':'Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(TABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();try{document.querySelectorAll('.tlw').forEach(w=>{if(!w.offsetParent)return;w.scrollTop=(TLS&&TLS.ds===w.dataset.ds)?TLS.top:+w.dataset.start;TLS={ds:w.dataset.ds,top:w.scrollTop}})}catch(e){}}
+function render(){if(!S.journal)S.journal={};if(!S.bilan)S.bilan={};tab=unalias(tab);if(!TABS[tab]&&!HIDDEN[tab])tab='Accueil';try{applySober()}catch(e){}try{const h=document.getElementById('ttl');if(h)h.textContent=(tab==='Accueil'&&curDay!==TODAY()?'Ma journée':TITLES[tab]||'Daily Journal')}catch(e){}document.getElementById('tabs').innerHTML=Object.entries(TABS).map(([k,v],i)=>`<button class="tab t${i} ${k===tab?'on':''}" onclick="${k==='Accueil'?"if(curDay!==TODAY()){curDay=TODAY();if(tab==='Accueil')render()}":''}go('${k}')"><span class="ic">${v[0]}</span>${k}</button>`).join('');document.getElementById('app').innerHTML=(TABS[tab]||HIDDEN[tab])[1]();try{document.querySelectorAll('.pi textarea').forEach(growPi)}catch(e){}foldify();try{document.querySelectorAll('.tlw').forEach(w=>{if(!w.offsetParent)return;w.scrollTop=(TLS&&TLS.ds===w.dataset.ds)?TLS.top:+w.dataset.start;TLS={ds:w.dataset.ds,top:w.scrollTop}})}catch(e){}}

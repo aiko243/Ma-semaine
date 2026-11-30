@@ -90,8 +90,8 @@ async def test_onglets(b):
     d = await Device.new(b, 'A')
     await d.add("L'<img src=x onerror=alert(1)>")
     tabs = await d.js("Object.keys(TABS)")
-    check('8 onglets', tabs == ['Accueil', 'Mois', 'Semaine', 'To-do', 'Trophées', 'Sport', 'Budget', 'Réglages'], tabs)
-    for t in tabs:
+    check('5 onglets', tabs == ['Accueil', 'Calendrier', 'To-do', 'Progrès', 'Budget'], tabs)
+    for t in tabs + ['Mois', 'Semaine', 'Trophées', 'Sport', 'Réglages']:
         await d.js(f"go('{t}')")
         await d.wait(650)
         check(f'onglet {t} s’affiche', len(await d.js("document.getElementById('app').innerText")) > 20)

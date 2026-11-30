@@ -319,3 +319,8 @@ body.sober .hcard .stamp{box-shadow:0 0 0 3px #2a252d,0 0 0 4px #7a5468}
 .cdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .cdot.cat-Perso{background:#b89bf0}.cdot.cat-Maison{background:#ee8fb4}.cdot.cat-Administratif{background:#8fa9ea}.cdot.cat-Sport{background:#79c79b}.cdot.cat-Chat{background:#f0b45e}
 .rdv .rh{flex-basis:56px;padding:5px 0;font-size:13px}
+/* Sous-onglets (Calendrier : Mois / Semaine ; Progrès : Humeur / Sport) */
+.seg{display:flex;gap:4px;padding:4px;margin:14px 2px 4px;background:#f6edf3;border-radius:16px}
+.seg button{flex:1;border:0;background:none;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px #b48aa533}
+body.sober .seg{background:#2a252d}body.sober .seg button.on{background:#4a3a45;color:#f3e9ef;box-shadow:none}
