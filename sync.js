@@ -98,12 +98,12 @@ async function push(force,overwrite){if(!SY.user||!SY.fb)return;if(!force&&!isDi
   SY.pushing=false;SY.busy=false;syncUI();if(SY.again){SY.again=false;push(true)}}
 const syncVal=id=>{const el=document.getElementById(id);return el?el.value:''};
 async function syncLogin(create){const em=syncVal('sy_em').trim(),pw=syncVal('sy_pw');
-  if(!em||!pw){SY.err='Indique ton e-mail et ton mot de passe 🌸';syncUI();return}
+  if(!em||!pw){SY.err='Indique ton e-mail et ton mot de passe';syncUI();return}
   if(create&&pw.length<8){SY.err='Choisis un mot de passe d’au moins 8 caractères.';syncUI();return}
   SY.err='';SY.busy=true;syncUI();const{Au,auth}=SY.fb;
   try{await(create?Au.createUserWithEmailAndPassword:Au.signInWithEmailAndPassword)(auth,em,pw)}catch(e){SY.err=errMsg(e)}SY.busy=false;syncUI()}
 async function syncForgot(){const em=syncVal('sy_em').trim();if(!em){SY.err='Écris ton e-mail, puis touche « Mot de passe oublié ».';syncUI();return}
-  try{await SY.fb.Au.sendPasswordResetEmail(SY.fb.auth,em);alert('E-mail envoyé 💌 Regarde ta boîte de réception (et les spams).')}catch(e){SY.err=errMsg(e);syncUI()}}
+  try{await SY.fb.Au.sendPasswordResetEmail(SY.fb.auth,em);alert('E-mail envoyé Regarde ta boîte de réception (et les spams).')}catch(e){SY.err=errMsg(e);syncUI()}}
 function syncOut(){openSheet(`<div style="text-align:center"><h3>Se déconnecter ?</h3><div class="mut">Tu es connecté·e avec <b>${esc((SY.user&&SY.user.email)||'')}</b>.</div>
   <div class="mut" style="margin-top:8px">Tes données restent sur cet appareil, mais elles ne se synchroniseront plus avec tes autres appareils.</div>
   <div class="fbtns" style="justify-content:center"><button class="btn" style="flex:1" onclick="closeSheet()">Annuler</button><button class="btn d" style="flex:1" onclick="syncOutGo()">Se déconnecter</button></div></div>`)}
@@ -112,7 +112,7 @@ async function syncOutGo(){lss('maSemaine_syncUid',null);let ok=true;try{await S
   <div class="mut" style="margin-top:8px">Pour synchroniser de nouveau, reconnecte-toi dans Réglages → Synchronisation.</div>
   <div class="fbtns"><button class="btn p" style="flex:1" onclick="closeSheet()">OK</button></div></div>`
   :`<div style="text-align:center"><h3>Oups</h3><div class="mut">La déconnexion n’a pas marché. Réessaie dans un instant.</div><div class="fbtns"><button class="btn p" style="flex:1" onclick="closeSheet()">OK</button></div></div>`)}
-function syncInner(){const t=SY.last?new Date(SY.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais';let h='<h2>☁️ Synchronisation</h2>';
+function syncInner(){const t=SY.last?new Date(SY.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais';let h='<h2>Synchronisation</h2>';
   if(SY.st==='off')h+='<div class="mut">Pas encore configurée : il manque la configuration Firebase dans l’appli.</div>';
   else if(SY.st==='load')h+='<div class="mut">Connexion au serveur…</div>';
   else if(SY.st==='err')h+=`<div class="mut">${esc(SY.err)}</div><button class="btn" style="margin-top:8px" onclick="SY.st='load';syncUI();syncInit()">Réessayer</button>`;
@@ -141,12 +141,12 @@ function statInfo(){const on=navigator.onLine!==false,acc=SY.st==='on';
 addEventListener('offline',statUI);addEventListener('online',statUI);
 const syncCard=()=>`<div class="card" id="syncCard">${syncInner()}</div>`;
 function prevInfo(){try{const p=JSON.parse(lsg('maSemaine_prev')||'null');if(!p)return null;const d=JSON.parse(p.data);return{at:p.at,n:dataSize(d),data:p.data}}catch(e){return null}}
-function prevCard(){const p=prevInfo();if(!p)return'';return `<div class="card"><h2>🛟 Version précédente</h2><div class="mut">Avant chaque mise à jour venue de ton compte, l’appli garde une copie de ce qu’il y avait sur cet appareil.</div>
+function prevCard(){const p=prevInfo();if(!p)return'';return `<div class="card"><h2>Version précédente</h2><div class="mut">Avant chaque mise à jour venue de ton compte, l’appli garde une copie de ce qu’il y avait sur cet appareil.</div>
   <div class="mut" style="margin-top:6px">Copie du ${new Date(p.at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · ${p.n} élément${p.n>1?'s':''}</div>
   <button class="btn" style="margin-top:10px" onclick="restorePrev()">Revenir à cette version</button></div>`}
 function restorePrev(){const p=prevInfo();if(!p)return;if(!confirm('Remplacer les données actuelles par la copie du '+new Date(p.at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' ?'+(SY.st==='on'?' Elle sera aussi envoyée sur tes autres appareils.':'')))return;
   try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}
-  S=JSON.parse(p.data);S._reset=0;save();push(true,true);render();alert('C’est fait 🌷')}
+  S=JSON.parse(p.data);S._reset=0;save();push(true,true);render();alert('C’est fait')}
 function syncUI(){statUI();const el=document.getElementById('syncCard');
   if(el){const v=[syncVal('sy_em'),syncVal('sy_pw')];el.innerHTML=syncInner();const e2=document.getElementById('sy_em'),p2=document.getElementById('sy_pw');if(e2&&v[0])e2.value=v[0];if(p2&&v[1])p2.value=v[1]}
   const f=document.querySelector('footer');if(f)f.textContent=SY.st==='on'?'Daily Journal · tes données sont synchronisées ☁️':'Daily Journal · tes données restent dans ce navigateur. Pense à sauvegarder 💾'}
@@ -176,10 +176,10 @@ async function restoreBackup(id){if(!SY.user||!SY.fb)return;
   if(!confirm('Remplacer tes données actuelles par la sauvegarde du '+fr(id)+' ? Elle sera aussi envoyée sur tes autres appareils.\n\nUne copie de tes données actuelles est gardée dans « Version précédente ».'))return;
   try{const snap=await SY.fb.Fs.getDoc(bkRef(id));if(!snap.exists())throw 0;const d=JSON.parse(snap.data().data);
     try{localStorage.setItem('maSemaine_prev',JSON.stringify({at:Date.now(),data:JSON.stringify(S)}))}catch(e){}
-    S=d;S._reset=0;save();await push(true,true);render();alert('Sauvegarde restaurée 🌷')}
+    S=d;S._reset=0;save();await push(true,true);render();alert('Sauvegarde restaurée')}
   catch(e){alert('Impossible de restaurer cette sauvegarde 😕')}}
 function bkCard(){if(SY.st!=='on')return'';const day=lsg('maSemaine_bkDay');
-  return `<div class="card" id="bkCard"><h2>☁️ Sauvegardes sur ton compte</h2>
+  return `<div class="card" id="bkCard"><h2>Sauvegardes sur ton compte</h2>
   <div class="mut">Chaque jour, une copie de tes données est rangée sur ton compte. Les 30 derniers jours sont gardés.</div>
   ${SY.bkErr==='rules'?'<div class="alert" style="margin-top:10px">Les règles Firebase n’autorisent pas encore les sauvegardes. Mets à jour les règles (Firestore → Règles) avec la version qui contient <b>{document=**}</b>.</div>'
    :`<div class="mut" style="margin-top:6px">Dernière sauvegarde : ${day?fr(day):'pas encore'}${SY.bkErr==='net'?' · la dernière tentative a échoué, nouvel essai à la prochaine synchro':''}</div>`}

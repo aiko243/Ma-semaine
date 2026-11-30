@@ -324,3 +324,72 @@ body.sober .hcard .stamp{box-shadow:0 0 0 3px #2a252d,0 0 0 4px #7a5468}
 .seg button{flex:1;border:0;background:none;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:14px;color:var(--mut)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px #b48aa533}
 body.sober .seg{background:#2a252d}body.sober .seg button.on{background:#4a3a45;color:#f3e9ef;box-shadow:none}
+/* ================================================================
+   Look « fait main » : une couleur principale (rose poudré), un accent
+   (lilas), des neutres chauds. Pas de dégradés, pas d'emoji en guise
+   d'icônes, moins de boîtes dans les boîtes.
+   ================================================================ */
+:root{--rose:#c2577f;--rose2:#e8b4c7;--lila:#8e74b3;--paper:#fffdf8;--line:#ead9e0;--ink:#3b3034;--mut:#8b7b82;--grad:#c2577f;--pink:#e8b4c7;
+  --note:'Karla',-apple-system,BlinkMacSystemFont,sans-serif}
+body{font-family:var(--note);background-color:#f5ede7;background-image:radial-gradient(#e6d6dc 1px,transparent 1.2px);background-size:22px 22px}
+h1{font-family:var(--hand);font-weight:700;font-size:46px;letter-spacing:.3px;color:var(--ink)}
+@media (max-width:500px){h1{font-size:40px}}
+header{padding-top:10px}
+.ibtn{border:0;background:none;padding:6px;margin-right:2px;color:#8b6f7c;display:inline-flex}
+.ibtn svg,.tab .ic svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ibtn svg{width:22px;height:22px}
+.dnsw{background:#f3e2c9}.dnsw.on{background:#4b4160}
+/* cartes : une feuille de papier, ombre légère, pas de boîtes dedans */
+.card{background:var(--paper);border:1px solid #efe2e6;box-shadow:1px 3px 0 #efe4e8,2px 8px 18px #8a5a6e14}
+#app .card h2{font-size:28px;font-weight:700;color:var(--ink)}
+.mut{color:var(--mut)}
+/* boutons : un seul plein par carte, le reste en traits fins ou en liens */
+.btn{background:transparent;color:var(--ink);border:1.5px solid #e3d0d8;border-radius:10px;font-weight:600}
+.btn.p{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.s{background:none;border:0;color:#8b6f7c;padding:4px 6px;font-size:13px;text-decoration:underline;text-decoration-color:#dcc3ce;text-underline-offset:3px}
+.btn.d{background:none;border-color:#eec5bd;color:#a14a3a}
+.fbtns .btn.s{text-decoration:none;border:1.5px solid #e3d0d8}
+.bar{background:#f1e5ea}.bar>i{background:var(--rose)}
+/* tampon de date : comme un tampon encreur */
+.stamp{background:none;color:var(--rose);border:2px solid var(--rose);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px #e9c2d1;transform:rotate(-7deg)}
+.hcard .stamp{box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px #e9c2d1}
+.stamp b,.stamp small{color:var(--rose)}
+.hmsg,.boost{background:none;font-family:var(--hand);font-size:23px;color:#9a4f6e;transform:none;padding:0}
+.boost{margin:8px 0}
+.nudge{background:none;border:0;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line);border-radius:0;padding:10px 2px;font-weight:500}
+/* chiffres : de la typo, pas des encadrés */
+.stat{background:none;padding:2px 0;min-width:0;flex:1 1 120px;font-size:13px;color:var(--mut)}
+.stat b{color:var(--ink);font-size:24px;margin-top:2px}
+.ins{background:none;border-radius:0;padding:7px 0;margin:0;border-bottom:1px dotted #e3cfd8}
+.jhier{background:none;padding:0;margin-top:8px;font-family:var(--hand);font-size:21px;line-height:1.2;color:#7a5b8e}
+.jhier b{font-weight:700}
+.jsouv{background:none;border:0;border-top:1px dotted #e3cfd8;border-radius:0;padding:10px 0 0}
+.timer,.bigeur{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--rose)}
+.badge{background:none;border:1.5px solid #e3d0d8;color:var(--ink)}
+.pill{background:#f6edf1;color:#86606f}
+.alert,.backup{background:#fbf1de;color:#7d5414;border-radius:6px}
+.chip input:checked+span{background:var(--rose);color:#fff}
+.mood{border-color:#eadde3}.emo{border-color:#eadde3}.emo.on{background:#f8e7ee;border-color:var(--rose2);color:#8a3f5f}
+.rdv .rh{background:none;border-color:#e6cbd6;color:#9a4f6e}.rdv.next .rh{background:var(--rose);border-color:var(--rose);color:#fff}
+.chk{border-color:#d9bfcb}.chk.on{background:#9ccbb0;border-color:#9ccbb0}
+/* sous-onglets : texte souligné, comme dans un carnet */
+.seg{background:none;padding:0;gap:18px;margin:10px 4px 0;border-bottom:1.5px solid var(--line);border-radius:0;justify-content:flex-start}
+.seg button{flex:0 0 auto;padding:8px 2px;border-radius:0;font-size:16px;margin-bottom:-1.5px;border-bottom:2.5px solid transparent}
+.seg button.on{background:none;box-shadow:none;color:var(--rose);border-bottom-color:var(--rose)}
+/* intercalaires : couleurs de papier, icônes au trait */
+.tab .ic{display:flex}.tab .ic svg{width:19px;height:19px;stroke-width:1.8}
+.tab.t0{background:#efc4d2}.tab.t1{background:#d9cdea}.tab.t2{background:#f3d9c2}.tab.t3{background:#cfe0d2}.tab.t4{background:#f1e4b8}
+.tab{color:#4b3a42}
+.card::before{opacity:.7}
+/* mode sobre */
+body.sober{--paper:#2a252d;--line:#3e3641}
+body.sober .btn{background:none;border-color:#4a3f4b;color:#e3d9e2}body.sober .btn.p{background:#a8587a;border-color:#a8587a;color:#fff}
+body.sober .btn.s{background:none;color:#c8b3bf;text-decoration-color:#5b4f5c}
+body.sober .bar>i{background:#b8708f}body.sober .stamp{background:none;color:#e0a0bb;border-color:#e0a0bb;box-shadow:0 0 0 3px #2a252d,0 0 0 4.5px #6b4a5a}
+body.sober .stamp b,body.sober .stamp small{color:#e0a0bb}body.sober .hmsg,body.sober .boost{background:none;color:#e5b2c7}
+body.sober .stat{background:none}body.sober .stat b{color:#efe6ec}body.sober .ins{background:none;border-color:#4a3f4b}body.sober .jhier{background:none;color:#cdb8e8}
+body.sober .timer,body.sober .bigeur{background:none;color:#e0a0bb}body.sober .badge{background:none;border-color:#4a3f4b}
+body.sober .nudge{background:none;border-color:#4a3f4b}body.sober .seg button.on{color:#e0a0bb;border-bottom-color:#e0a0bb;background:none}
+body.sober .ibtn{color:#c8b3bf}body.sober .rdv.next .rh{background:#a8587a;border-color:#a8587a;color:#fff}
+body.sober .chip input:checked+span,body.sober .chip:not([class*=" c-"]) input:checked+span{background:#a8587a;border-color:#a8587a;color:#fff}
+body.sober .tabs .tab.t0{background:#6b3d4f!important}body.sober .tabs .tab.t1{background:#4f4466!important}body.sober .tabs .tab.t2{background:#6b4c39!important}body.sober .tabs .tab.t3{background:#3e5546!important}body.sober .tabs .tab.t4{background:#5f5531!important}
