@@ -302,3 +302,20 @@ body.sober .mday.hasmo{border-color:transparent;filter:saturate(.75) brightness(
 .bweek small{font-size:10.5px;font-weight:700;color:#6d5a66;text-transform:capitalize}.bweek span{font-size:20px;line-height:1.1}
 body.sober .bweek div{background:#332d36}body.sober .bweek div[style] small{color:#1d1a1f}
 .ph>div:last-child{min-width:0}.ph .wd{font-size:clamp(32px,9.5vw,48px)}
+/* Accueil allégé */
+.hcard{padding:16px 16px 14px}.hcard .ph{padding-top:12px;gap:12px}
+.hcard .stamp{width:62px;height:62px;box-shadow:0 0 0 3px #fff,0 0 0 5px #f2c4d8,2px 5px 10px #b48aa533}
+.hcard .stamp b{font-size:26px}.hcard .stamp small{font-size:9px;letter-spacing:1.5px}
+.hcard .ph .wd{font-size:clamp(30px,8.5vw,38px)}.hcard .ph .mo{font-size:13px}
+.hmsg{margin-top:10px;font-family:var(--hand);font-size:22px;line-height:1.15;color:#9a5a7c}
+.nudge{display:flex;align-items:center;gap:10px;margin:10px 2px;padding:9px 12px;border-radius:14px;background:#fff7fa;border:1.5px dashed #f2c4d8;font-size:14px;font-weight:600}
+.jmore{margin-top:12px}.jmore summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px;color:#9a5a7c;padding:8px 0}.jmore summary::-webkit-details-marker{display:none}
+.jmore[open] summary{display:none}
+.emo{padding:5px 9px;font-size:12.5px}
+body.sober .nudge{background:#2f2a32;border-color:#5b4f5c}body.sober .hmsg{color:#e2b6cb}
+body.sober .hcard .stamp{box-shadow:0 0 0 3px #2a252d,0 0 0 4px #7a5468}
+#app .card h2{font-size:27px}
+.mt{flex:1;min-width:0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);padding:0}
+.cdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.cdot.cat-Perso{background:#b89bf0}.cdot.cat-Maison{background:#ee8fb4}.cdot.cat-Administratif{background:#8fa9ea}.cdot.cat-Sport{background:#79c79b}.cdot.cat-Chat{background:#f0b45e}
+.rdv .rh{flex-basis:56px;padding:5px 0;font-size:13px}

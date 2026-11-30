@@ -131,30 +131,28 @@ function taskRow(t,ds,opts=''){
 const MSG=['Une étape à la fois ! ✨','Même 5 minutes, ça compte 💗','Tu fais de ton mieux, et c\'est déjà beaucoup 🌸','Petit pas aujourd\'hui, grande fierté demain 🌷'];
 
 function routineLine(t,ds){const dn=isDone(t,ds),st=streak(t);
-  return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}${!dn?subsHtml(t,ds):''}</span>${t.time?`<span class="pill">🕐 ${t.time}</span>`:''}${dn?subCount(t,ds):''}${st?`<span class="pill">🔥 ${st}</span>`:''}${t.dur?`<span class="pill">${t.dur} min</span>`:''}${!dn?`<button class="btn s" onclick="startFocus(${t.id},'${ds}')">🎯</button>`:''}</div>`}
-function vAccueil(){const ds=curDay,isT=ds===TODAY(),d=P(ds),all=tasksOn(ds),rt=all.filter(t=>t.recur),tk=all.filter(t=>!t.recur),done=all.filter(t=>isDone(t,ds)).length,pc=all.length?Math.round(done/all.length*100):0,rdone=rt.filter(t=>isDone(t,ds)).length;
-  return `<div class="card"><span class="stick" style="right:14px;top:6px">🌷</span><span class="stick" style="right:52px;top:14px;font-size:20px">✨</span>
-  <div class="row" style="margin-top:26px;flex-wrap:nowrap"><button class="btn" onclick="curDay=add(curDay,-1);render()" aria-label="Jour précédent">‹</button><input type="date" value="${ds}" onchange="if(this.value){curDay=this.value;render()}" style="flex:1;min-width:0;max-width:190px;margin:0 auto;padding:6px 8px;font-size:13px;text-align:center" aria-label="Choisir un jour"><button class="btn" onclick="curDay=add(curDay,1);render()" aria-label="Jour suivant">›</button></div>
+  return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}${!dn?subsHtml(t,ds):''}</span>${t.time?`<span class="pill">🕐 ${t.time}</span>`:''}${dn?subCount(t,ds):''}${st?`<span class="pill">🔥 ${st}</span>`:''}${t.dur?`<span class="pill">${t.dur} min</span>`:''}</div>`}
+function vAccueil(){const ds=curDay,isT=ds===TODAY(),d=P(ds),all=tasksOn(ds),rt=all.filter(t=>t.recur),tk=all.filter(t=>!t.recur&&!t.time),done=all.filter(t=>isDone(t,ds)).length,pc=all.length?Math.round(done/all.length*100):0,rdone=rt.filter(t=>isDone(t,ds)).length;
+  return `<div class="card hcard">
+  <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" onclick="curDay=add(curDay,-1);render()" aria-label="Jour précédent">‹</button><input type="date" value="${ds}" onchange="if(this.value){curDay=this.value;render()}" style="flex:1;min-width:0;max-width:190px;margin:0 auto;padding:6px 8px;font-size:13px;text-align:center" aria-label="Choisir un jour"><button class="btn" onclick="curDay=add(curDay,1);render()" aria-label="Jour suivant">›</button></div>
   ${isT?'':`<div style="text-align:center;margin-top:8px"><button class="btn s" onclick="curDay=TODAY();render()">↩️ Revenir à aujourd'hui</button></div>`}
-  <div class="ph" style="padding-top:14px"><div class="stamp"><div><b>${d.getDate()}</b><small>${['JANV','FÉV','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'][d.getMonth()]}</small></div></div>
+  <div class="ph"><div class="stamp"><div><b>${d.getDate()}</b><small>${['JANV','FÉV','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'][d.getMonth()]}</small></div></div>
   <div><div class="wd">${d.toLocaleDateString('fr-FR',{weekday:'long'})}</div><div class="mo">${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()} · semaine ${isoWeek(ds).w}</div></div></div>
-  <div class="boost" style="margin-top:16px">${isT?{matin:'Bonjour ☀️ ',aprem:'',soir:'Bonsoir 🌙 '}[MOMENT()]:''}${isT&&MOMENT()==='soir'?'Comment s’est passée ta journée ?':MSG[d.getDate()%MSG.length]}</div>
-  <div class="bar" style="margin-top:14px"><i style="width:${pc}%"></i></div><div class="row mut" style="margin-top:6px"><span>${done}/${all.length} fait ${isT?'aujourd\'hui':'ce jour-là'}</span><span class="sp"></span><span>⭐ ${S.stars} étoiles</span></div></div>
-  ${F.id&&S.tasks.some(x=>x.id==F.id)?`<div class="boost" style="margin:14px 0;display:flex;align-items:center;gap:10px"><span class="sp">🎯 ${esc(S.tasks.find(x=>x.id==F.id).title)}</span><button class="btn p" onclick="go('Focus')">Reprendre</button></div>`:''}
+  <div class="hmsg">${isT?{matin:'Bonjour ☀️ ',aprem:'',soir:'Bonsoir 🌙 '}[MOMENT()]:''}${isT&&MOMENT()==='soir'?'Comment s’est passée ta journée ?':MSG[d.getDate()%MSG.length]}</div>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="bar sp" style="height:8px"><i style="width:${pc}%"></i></div><span class="mut">${done}/${all.length}</span></div></div>
+  ${F.id&&S.tasks.some(x=>x.id==F.id)?`<div class="nudge"><span class="sp">🎯 ${esc(S.tasks.find(x=>x.id==F.id).title)}</span><button class="btn s" onclick="go('Focus')">Reprendre</button></div>`:''}
   ${isT&&MOMENT()==='soir'?journalCard(ds,'acc-jr-soir'):''}
-  ${isT&&P(ds).getDay()===0&&!bilanFait(monday(ds))?`<div class="boost" style="margin:14px 0;display:flex;align-items:center;gap:10px"><span class="sp">🌙 C'est dimanche : prends 5 minutes pour ton bilan</span><button class="btn p" onclick="curWeek=monday(TODAY());goOpen('Semaine','bilan')">Mon bilan</button></div>`:''}
+  ${isT&&P(ds).getDay()===0&&!bilanFait(monday(ds))?`<div class="nudge"><span class="sp">🌙 C'est dimanche : prends 5 minutes pour ton bilan</span><button class="btn s" onclick="curWeek=monday(TODAY());goOpen('Semaine','bilan')">Mon bilan</button></div>`:''}
   ${rdvCard(ds)}
   ${isT?backupCard()+catAlerts():''}
-  ${isT&&S.men[ds]==='p'?`<div class="boost" style="margin:14px 0;display:flex;align-items:center;gap:10px"><span class="sp">🧹 Ménage prévu aujourd'hui${calLabel('men',ds)?' : '+esc(calLabel('men',ds)):''}</span><button class="btn p" onclick="calTap('men',TODAY(),'d')">C'est fait ✨</button></div>`:''}
-  ${isT&&S.sport[ds]==='p'?`<div class="boost" style="margin:14px 0;display:flex;align-items:center;gap:10px"><span class="sp">🏋️ Sport prévu aujourd'hui</span><button class="btn p" onclick="sportToday()">C'est fait 💪</button></div>`:''}
+  ${isT&&S.men[ds]==='p'?`<div class="nudge"><span class="sp">🧹 Ménage prévu aujourd'hui${calLabel('men',ds)?' : '+esc(calLabel('men',ds)):''}</span><button class="btn s" onclick="calTap('men',TODAY(),'d')">C'est fait ✨</button></div>`:''}
+  ${isT&&S.sport[ds]==='p'?`<div class="nudge"><span class="sp">🏋️ Sport prévu aujourd'hui</span><button class="btn s" onclick="sportToday()">C'est fait 💪</button></div>`:''}
   <div class="card"${FA('acc-rout',rt.length?`${rdone}/${rt.length} faites`+(rt.filter(t=>!isDone(t,ds)).length?' · reste : '+firstTitles(rt.filter(t=>!isDone(t,ds))):' · tout est fait 🎉'):'Pas de routine ce jour-là')}><div class="row"><h2 style="margin:0">☀️ Ma routine</h2><span class="sp"></span><span class="lbl">${rdone}/${rt.length}</span></div>
   <div style="margin-top:8px">${rt.map(t=>routineLine(t,ds)).join('')||'<p class="mut">Pas de routine ce jour-là.</p>'}</div>
-  <div class="row" style="margin-top:10px"><button class="btn" onclick="newRoutine()">+ Routine</button><button class="btn s" onclick="goOpen('To-do','rout')">Gérer mes routines</button></div></div>
-  <div class="card"${FA('acc-todo',tk.length?`${tk.filter(t=>isDone(t,ds)).length}/${tk.length} faites`+(tk.filter(t=>!isDone(t,ds)).length?' · '+firstTitles(tk.filter(t=>!isDone(t,ds))):''):'Rien d’autre de prévu')}><div class="row"><h2 style="margin:0">📋 To-do du jour</h2><span class="sp"></span><button class="btn" onclick="newTask({date:curDay})">+ Ajouter</button></div>
-  ${tk.map(t=>taskRow(t,ds)).join('')||'<p class="mut">Rien d\'autre de prévu, profite 🌸</p>'}
-  <button class="btn" style="margin-top:10px" onclick="copyDay()">📋 Copier cette to-do vers un autre jour</button>
-  <div class="row" style="margin-top:8px"><button class="btn s" onclick="tplApplySheet()">🗂️ Appliquer un modèle</button><button class="btn s" onclick="tplSaveSheet()">💾 Enregistrer comme modèle</button></div></div>
-  ${isT?'<button class="btn p flemme" style="margin:0 0 6px" onclick="flemme()">🙈 J\'ai la flemme, choisis pour moi</button>':''}
+  <div style="margin-top:8px"><button class="btn s" onclick="goOpen('To-do','rout')">Gérer mes routines</button></div></div>
+  <div class="card"${FA('acc-todo',tk.length?`${tk.filter(t=>isDone(t,ds)).length}/${tk.length} faites`+(tk.filter(t=>!isDone(t,ds)).length?' · '+firstTitles(tk.filter(t=>!isDone(t,ds))):''):'Rien d’autre de prévu')}><div class="row"><h2 style="margin:0">📋 To-do du jour</h2><span class="sp"></span><button class="btn s" onclick="dayMenu()" aria-label="Plus d’options" style="margin-right:6px">⋯</button><button class="btn" onclick="newTask({date:curDay})">+ Ajouter</button></div>
+  ${tk.map(t=>miniRow(t,ds)).join('')||'<p class="mut">Rien d\'autre de prévu, profite 🌸</p>'}
+</div>
   ${isT&&MOMENT()==='soir'?'':journalCard(ds)}
   <div class="card"${FA('acc-pi',(()=>{const f=S.postits.filter(n=>n.t.trim());return f.length?f.length+' post-it · '+f[0].t.trim().split('\n')[0].slice(0,40):'Aucune note'})())}><div class="row"><h2 style="margin:0">💖 Pense-bête</h2><span class="sp"></span><button class="btn" onclick="addPostit()">+ Post-it</button></div>
   <div class="postits">${S.postits.map(n=>`<div class="pi c${n.c}"><button class="x" onclick="delPostit(${n.id})">✕</button><textarea placeholder="Note ici..." oninput="S.postits.find(x=>x.id==${n.id}).t=this.value;save();growPi(this)">${esc(n.t)}</textarea></div>`).join('')}</div></div>`}
@@ -183,11 +181,12 @@ function journalCard(ds,fk='acc-jr'){const j=S.journal[ds]||{},m=moodOf(ds),isT=
   <div class="jlab">Comment je me sens ${isT?'aujourd’hui':'ce jour-là'} ?</div>
   <div class="moods">${MOODS.map(([v,e,n])=>`<button class="mood ${j.m===v?'on':''}" style="--mc:${MOODC[v]}" onclick="jMood('${ds}',${v})"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
   ${j.m||(j.e||[]).length?`<div class="jlab">Ce que je ressens</div><div class="emos">${EMOS.map(([id,e,n])=>`<button class="emo ${(j.e||[]).includes(id)?'on':''}" onclick="jEmo('${ds}','${id}')">${e} ${n}</button>`).join('')}</div>`:''}
+  <details class="jmore" ${j.n||j.g1||j.g2||j.g3||j.w||j.a||j.m?'open':''}><summary>✍️ Écrire sur ma journée</summary>
   <div class="jq">${q}</div>
   <textarea class="jtxt" rows="4" placeholder="Écris ce qui te passe par la tête…" oninput="jSet('${ds}','n',this.value);growPi(this)">${esc(j.n||'')}</textarea>
   <div class="jlab">✨ 3 choses positives</div>${inp('g1','1.')}${inp('g2','2.')}${inp('g3','3.')}
   <div class="jlab">🏆 Ma petite victoire</div>${inp('w','Même minuscule, ça compte')}
-  <div class="jlab">🌱 Demain, je veux…</div>${inp('a','Une seule chose à faire mieux')}
+  <div class="jlab">🌱 Demain, je veux…</div>${inp('a','Une seule chose à faire mieux')}</details>
   ${sv?`<button class="jsouv" onclick="jRead('${sv[0]}')">📸 ${sv[1]} : ${moodOf(sv[0])?moodOf(sv[0])[1]+' ':''}<span>${esc((sv[2].w||sv[2].g1||sv[2].n).split('\n')[0].slice(0,60))}</span></button>`:''}</div>`}
 function moodCard(){const td=TODAY(),days=[...Array(30)].map((_,i)=>add(td,i-29)),logged=Object.keys(S.journal).filter(d=>S.journal[d].m).sort();
   if(!logged.length)return `<div class="card"><h2>💗 Mon humeur</h2><p class="mut">Note ton humeur dans ton journal sur l’accueil, tes tendances apparaîtront ici.</p></div>`;
@@ -233,6 +232,13 @@ function bilanCard(wk){const days=[...Array(7)].map((_,i)=>add(wk,i)),js=days.ma
   <div class="jq">Qu’est-ce qui a coincé ?</div>${ta('ko','Sans te juger : qu’est-ce qui a été difficile, et pourquoi ?')}
   <div class="jq">Mon objectif pour la semaine prochaine</div>${ta('obj','Un seul, simple et concret')}
   <div class="mut" style="margin-top:6px">Ton objectif s’affichera chaque jour dans ton journal la semaine prochaine.</div></div>`}
+function miniRow(t,ds){const dn=isDone(t,ds);return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><button class="mt" onclick="editTask(${t.id})"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span>${!dn&&t.subs&&t.subs.length?subsHtml(t,ds):''}</button>${t.dur?`<span class="pill">${t.dur} min</span>`:''}<span class="cdot cat-${t.cat}"></span></div>`}
+function dayMenu(){openSheet(`<h3>Ma journée</h3>
+  ${curDay===TODAY()?'<button class="sr" onclick="closeSheet();flemme()"><span style="font-size:20px">🙈</span><span class="sp"><b>J’ai la flemme</b><small>L’appli choisit la tâche la plus courte et lance le minuteur</small></span></button>':''}
+  <button class="sr" onclick="closeSheet();copyDay()"><span style="font-size:20px">📋</span><span class="sp"><b>Copier cette to-do</b><small>Vers un autre jour</small></span></button>
+  <button class="sr" onclick="tplApplySheet()"><span style="font-size:20px">🗂️</span><span class="sp"><b>Appliquer un modèle</b><small>Ajoute une journée type</small></span></button>
+  <button class="sr" onclick="closeSheet();tplSaveSheet()"><span style="font-size:20px">💾</span><span class="sp"><b>Enregistrer comme modèle</b><small>Garde cette journée pour la réutiliser</small></span></button>
+  <div class="fbtns"><button class="btn" onclick="closeSheet()">Fermer</button></div>`)}
 function addPostit(){S.postits.push({id:uid(),t:'',c:S.postits.length%5});save();render()}
 function delPostit(id){snap('Post-it supprimé');S.postits=S.postits.filter(x=>x.id!=id);save();render()}
 
@@ -268,7 +274,7 @@ function monthRdv(){const [y,m]=curMonth.split('-').map(Number),n=new Date(y,m,0
   ${rows.length?`<div class="rdvs">${rows.map(([ds,t])=>`<div class="rdv ${isDone(t,ds)?'dn':''} ${ds<td&&!isDone(t,ds)?'past':''} ${ds===td?'next':''}"><button class="rh" onclick="curDay='${ds}';go('Accueil')"><b>${P(ds).getDate()}</b><small>${P(ds).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</small></button><button class="rt" onclick="editTask(${t.id})"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span><small>🕐 ${hh(t.time)}${t.dur?' · '+t.dur+' min':''}</small></button></div>`).join('')}</div>`:'<p class="mut">Rien de prévu avec une heure ce mois-ci.</p>'}</div>`}
 function rdvCard(ds){const l=rdvOn(ds),now=new Date(),nm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),isT=ds===TODAY();
   const nx=l.find(t=>!isDone(t,ds)&&(!isT||t.time>=nm));
-  return `<div class="card"${FA('acc-rdv',l.length?l.length+' rendez-vous'+(nx?` · prochain : ${hh(nx.time)} ${nx.title}`:''):'Aucun rendez-vous')}><div class="row"><h2 style="margin:0">📅 Mes rendez-vous</h2><span class="sp"></span><button class="btn s" onclick="newTask({date:'${ds}'})">+ Ajouter</button></div>
+  return `<div class="card"${FA('acc-rdv',l.length?l.length+' rendez-vous'+(nx?` · prochain : ${hh(nx.time)} ${nx.title}`:''):'Aucun rendez-vous')}><div class="row"><h2 style="margin:0">📅 Rendez-vous</h2><span class="sp"></span><button class="btn s" onclick="newTask({date:'${ds}'})">+ Ajouter</button></div>
   ${l.length?`<div class="rdvs">${l.map(t=>{const dn=isDone(t,ds),past=isT&&!dn&&t.time<nm&&t!==nx;return `<div class="rdv ${dn?'dn':''} ${t===nx&&isT?'next':''} ${past?'past':''}"><button class="rh" onclick="toggle(${t.id},'${ds}')" aria-label="Fait">${dn?'✓':hh(t.time)}</button><button class="rt" onclick="editTask(${t.id})"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span>${t.dur?`<small>${t.dur>=60?Math.floor(t.dur/60)+'h'+(t.dur%60?String(t.dur%60).padStart(2,'0'):''):t.dur+' min'}</small>`:''}</button>${t===nx&&isT?'<span class="pill">à venir</span>':''}</div>`}).join('')}</div>`
   :'<div class="mut" style="margin-top:6px">Pas de rendez-vous. Mets une heure à une tâche pour la retrouver ici.</div>'}</div>`}
 function tplSaveSheet(){const l=S.tasks.filter(t=>!t.recur&&t.date===curDay);if(!l.length){alert('Ajoute d\'abord des tâches à ce jour, puis enregistre-le comme modèle 🌸');return}
