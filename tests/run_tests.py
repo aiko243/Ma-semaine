@@ -316,7 +316,8 @@ async def test_sport(b):
     await d.wait(500)
     await d.page.click('#f_rep + span')
     await d.page.select_option('#f_fq', 'weekly')
-    await d.page.click('input[name=f_day][value="3"] + span')
+    autre = await d.js("(new Date().getDay()+2)%7")  # un jour qui n'est pas coché par défaut
+    await d.page.click(f'input[name=f_day][value="{autre}"] + span')
     bg = await d.js("[...document.querySelectorAll('input[name=f_day]')].map(i=>[i.checked,getComputedStyle(i.nextElementSibling).backgroundColor])")
     on = {c for k, c in bg if k}
     off = {c for k, c in bg if not k}
