@@ -428,3 +428,10 @@ body.sober .cd{color:var(--ink)}body.sober .cd[style]{color:#1d1a1f}body.sober .
 .catrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px dotted #e3cfd8}
 .catrow>input{flex:1 1 140px}.catrow .cols i{width:24px;height:24px}
 body.sober .catbar button{border-color:#4a3f4b}body.sober .catbar button.on{background:#e7e0e6;color:#1d1a1f}body.sober .chip.ck input:checked+span{background:var(--cc);color:#fff}
+.cx{position:relative;display:block}
+.cx input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;padding:0;border:3px solid var(--paper);border-radius:50%;box-shadow:0 0 0 1.5px #e3d0d8;background:conic-gradient(#e57373,#ffb74d,#fff176,#81c784,#64b5f6,#ba68c8,#e57373);cursor:pointer}
+.cx input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cx input[type=color]::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+.cx input[type=radio]:checked+input[type=color]{box-shadow:0 0 0 2.5px var(--ink)}
+.cx input[type=radio]:checked+input[type=color]::-webkit-color-swatch{opacity:1}
+.catrow .cx input[type=color]{width:24px;height:24px}
+.cols .cx input[type=color]{position:static;opacity:1;pointer-events:auto}

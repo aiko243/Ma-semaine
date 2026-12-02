@@ -34,11 +34,11 @@ const catCol=n=>(S.cats.find(c=>c.n===n)||{c:'#9a8f94'}).c;
 const catPill=n=>`<span class="pill cpill"><i style="background:${catCol(n)}"></i>${esc(n)}</span>`;
 let todoCat=null,todoByCat=false;
 function catsSheet(){openSheet(`<h3>Mes catégories</h3><div class="mut">Change le nom ou la couleur. Si tu supprimes une catégorie, ses tâches passent dans « ${esc(S.cats[0].n)} ».</div>
-  ${S.cats.map((c,i)=>`<div class="catrow"><input value="${esc(c.n)}" onchange="catRename('${c.id}',this.value)"><div class="cols">${CATC.map(k=>`<label><input type="radio" name="cc_${c.id}" ${c.c===k?'checked':''} onchange="catColor('${c.id}','${k}')"><i style="background:${k}"></i></label>`).join('')}</div>${i?`<button class="btn s" onclick="catDel('${c.id}')">Supprimer</button>`:''}</div>`).join('')}
+  ${S.cats.map((c,i)=>`<div class="catrow"><input value="${esc(c.n)}" onchange="catRename('${c.id}',this.value)"><div class="cols">${CATC.map(k=>`<label><input type="radio" name="cc_${c.id}" ${c.c===k?'checked':''} onchange="catColor('${c.id}','${k}')"><i style="background:${k}"></i></label>`).join('')}<label class="cx" title="Ma couleur"><input type="radio" name="cc_${c.id}" ${CATC.includes(c.c)?'':'checked'}><input type="color" value="${c.c}" onchange="catColor('${c.id}',this.value)" aria-label="Choisir ma couleur"></label></div>${i?`<button class="btn s" onclick="catDel('${c.id}')">Supprimer</button>`:''}</div>`).join('')}
   <div class="fbtns"><button class="btn" onclick="catAdd()">+ Nouvelle catégorie</button><button class="btn p" onclick="closeSheet();render()">Terminé</button></div>`)}
 function catRename(id,v){v=v.trim();const c=S.cats.find(x=>x.id===id);if(!v||v===c.n)return;if(S.cats.some(x=>x.n===v)){alert('Cette catégorie existe déjà');catsSheet();return}
   S.tasks.forEach(t=>{if(t.cat===c.n)t.cat=v});if(todoCat===c.n)todoCat=v;c.n=v;save();render()}
-function catColor(id,k){S.cats.find(x=>x.id===id).c=k;save();render()}
+function catColor(id,k){S.cats.find(x=>x.id===id).c=k;save();render();if(document.getElementById('sheet')?.classList.contains('open'))catsSheet()}
 function catAdd(){let n='Nouvelle',i=2;while(S.cats.some(x=>x.n===n))n='Nouvelle '+i++;S.cats.push({id:'c'+uid(),n,c:CATC[S.cats.length%CATC.length]});save();catsSheet()}
 function catDel(id){const c=S.cats.find(x=>x.id===id),n=S.tasks.filter(t=>t.cat===c.n).length;if(!confirm(`Supprimer « ${c.n} » ?`+(n?` Ses ${n} tâche${n>1?'s':''} passeront dans « ${S.cats[0].n} ».`:'')))return;
   snap('Catégorie supprimée');S.tasks.forEach(t=>{if(t.cat===c.n)t.cat=S.cats[0].n});S.cats=S.cats.filter(x=>x.id!==id);if(todoCat===c.n)todoCat=null;save();catsSheet()}
@@ -89,7 +89,7 @@ function taskForm(t,o={}){window._rdvForm=!!o.rdv;const isNew=!t;t=t||{title:'',
   <span class="fl">Catégorie</span><div class="chips">${S.cats.map(c=>`<label class="chip ck" style="--cc:${c.c}"><input type="radio" name="f_cat" value="${esc(c.n)}" ${c.n===t.cat?'checked':''}><span>${esc(c.n)}</span></label>`).join('')}</div>
   <span class="fl">Durée (facultatif)</span><div class="row"><input id="f_d" type="number" inputmode="numeric" min="1" placeholder="minutes" value="${t.dur||''}" style="width:120px"><div class="qk">${[5,15,30,60].map(m=>`<button class="btn s" onclick="document.getElementById('f_d').value=${m}">${m} min</button>`).join('')}<button class="btn s" onclick="document.getElementById('f_d').value=''">Aucune</button></div></div>
   <span class="fl">Heure${o.rdv?'':' (facultatif, pour le calendrier)'}</span><input id="f_h" type="time" value="${t.time||''}" style="width:150px" ${o.rdv&&isNew?'autofocus':''}>
-  <span class="fl">Couleur dans le calendrier</span><div class="cols">${COLS.map(([k,c])=>`<label><input type="radio" name="f_col" value="${k}" ${(t.col||'rose')===k?'checked':''}><i style="background:${c}"></i></label>`).join('')}</div>
+  <span class="fl">Couleur dans le calendrier</span><div class="cols">${COLS.map(([k,c])=>`<label><input type="radio" name="f_col" value="${k}" ${(t.col||'rose')===k?'checked':''}><i style="background:${c}"></i></label>`).join('')}${(()=>{const own=t.col&&t.col[0]==='#';return `<label class="cx" title="Ma couleur"><input type="radio" name="f_col" id="f_colr" value="${own?t.col:'#c06c84'}" ${own?'checked':''}><input type="color" value="${own?t.col:'#c06c84'}" oninput="const r=document.getElementById('f_colr');r.value=this.value;r.checked=true" aria-label="Choisir ma couleur"></label>`})()}</div>
   <span class="fl">Quand ?</span><div class="chips"><label class="chip"><input type="checkbox" id="f_rep" ${rec?'checked':''} onchange="document.getElementById('f_once').classList.toggle('hide2',this.checked);document.getElementById('f_recb').classList.toggle('hide2',!this.checked)"><span>🔁 Ça se répète</span></label>
    <label class="chip"><input type="checkbox" id="f_p" ${t.prio?'checked':''}><span>⭐ Prioritaire</span></label></div>
   <div id="f_once" class="${rec?'hide2':''}" style="margin-top:8px"><input id="f_date" type="date" value="${t.date||''}"><div class="mut" style="margin-top:4px">Laisse vide pour la mettre dans ta to-do générale.</div></div>
@@ -257,7 +257,7 @@ function addPostit(){S.postits.push({id:uid(),t:'',c:S.postits.length%5});save()
 function delPostit(id){snap('Post-it supprimé');S.postits=S.postits.filter(x=>x.id!=id);save();render()}
 
 const COLS=[['rose','#d9668f'],['lila','#9b7fc7'],['bleu','#6f95d1'],['vert','#6fae84'],['jaune','#e0a93b'],['gris','#9a8f94']];
-const colOf=t=>(COLS.find(c=>c[0]===t.col)||COLS[0])[1];
+const colOf=t=>t.col&&t.col[0]==='#'?t.col:(COLS.find(c=>c[0]===t.col)||COLS[0])[1];
 const rdvOn=ds=>tasksOn(ds).filter(t=>!t.recur&&t.time).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
 const hh=t=>t.replace(':','h');
 function rdvCard(ds){const l=rdvOn(ds),now=new Date(),nm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),isT=ds===TODAY();
