@@ -406,3 +406,14 @@ body.sober .cd{color:var(--ink)}body.sober .cd[style]{color:#1d1a1f}body.sober .
 .mt .tt{cursor:pointer;display:block}.mt .subs{margin-top:4px}
 .rline:has(.subs){align-items:flex-start}.rline:has(.subs)>.chk{margin-top:1px}#app .card>.row:first-child{flex-wrap:nowrap}#app .card>.row:first-child h2{min-width:0}
 #app .card>.row:first-child .btn{white-space:nowrap;flex:0 0 auto}
+/* couleurs des rdv */
+.cols{display:flex;gap:10px;flex-wrap:wrap}
+.cols label{position:relative}.cols input{position:absolute;opacity:0;pointer-events:none}
+.cols i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px #e3d0d8}
+.cols input:checked+i{box-shadow:0 0 0 2.5px var(--ink)}
+.cd i{display:flex;gap:3px;justify-content:center;align-items:center;min-height:9px;margin-top:3px}
+.cd u{display:block;width:6px;height:6px;border-radius:50%}
+.agi{display:flex;align-items:center}.agi u{flex:0 0 auto;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.agi em{color:var(--ink)}
+.rdv .rh{border-left:4px solid var(--rc,#d9668f)}
+.rdv.next .rh{background:var(--rc,var(--rose));border-color:var(--rc,var(--rose))}
