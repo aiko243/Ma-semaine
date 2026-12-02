@@ -26,7 +26,26 @@ delete S.fold;delete S.notified;
 if(S.hist&&S.hist.length)S.hist=S.hist.filter(h=>h.real!=null).slice(0,300);
 (()=>{const lim=(()=>{const d=new Date();d.setDate(d.getDate()-90);return d.toISOString().slice(0,10)})();for(const k in S.sub){const ds=k.split('|')[1];if(ds!=='x'&&ds<lim)delete S.sub[k]}})();
 const save=()=>{if(window.MS_BOOT){S._mt=Date.now();try{localStorage.setItem('maSemaine_dirty','1')}catch(e){}}localStorage.setItem(K,JSON.stringify(S));try{syncPush()}catch(e){}try{if(UNDO&&Date.now()-lastSnap>400){UNDO=null;const el=document.getElementById('toast');if(el)el.classList.remove('show')}}catch(e){}};
-const CATS=['Perso','Maison','Administratif','Sport','Chat'];
+// catégories modifiables : S.cats = [{id, n, c}]
+const CATC=['#9b7fc7','#d9668f','#6f95d1','#6fae84','#e0a93b','#c97b5a','#5fa8a8','#9a8f94'];
+if(!S.cats)S.cats=[['Perso',0],['Maison',1],['Administratif',2],['Sport',3],['Chat',4]].map(([n,i])=>({id:'c'+i,n,c:CATC[i]}));
+const CATS_=()=>S.cats.map(c=>c.n);
+const catCol=n=>(S.cats.find(c=>c.n===n)||{c:'#9a8f94'}).c;
+const catPill=n=>`<span class="pill cpill"><i style="background:${catCol(n)}"></i>${esc(n)}</span>`;
+let todoCat=null,todoByCat=false;
+function catsSheet(){openSheet(`<h3>Mes catégories</h3><div class="mut">Change le nom ou la couleur. Si tu supprimes une catégorie, ses tâches passent dans « ${esc(S.cats[0].n)} ».</div>
+  ${S.cats.map((c,i)=>`<div class="catrow"><input value="${esc(c.n)}" onchange="catRename('${c.id}',this.value)"><div class="cols">${CATC.map(k=>`<label><input type="radio" name="cc_${c.id}" ${c.c===k?'checked':''} onchange="catColor('${c.id}','${k}')"><i style="background:${k}"></i></label>`).join('')}</div>${i?`<button class="btn s" onclick="catDel('${c.id}')">Supprimer</button>`:''}</div>`).join('')}
+  <div class="fbtns"><button class="btn" onclick="catAdd()">+ Nouvelle catégorie</button><button class="btn p" onclick="closeSheet();render()">Terminé</button></div>`)}
+function catRename(id,v){v=v.trim();const c=S.cats.find(x=>x.id===id);if(!v||v===c.n)return;if(S.cats.some(x=>x.n===v)){alert('Cette catégorie existe déjà');catsSheet();return}
+  S.tasks.forEach(t=>{if(t.cat===c.n)t.cat=v});if(todoCat===c.n)todoCat=v;c.n=v;save();render()}
+function catColor(id,k){S.cats.find(x=>x.id===id).c=k;save();render()}
+function catAdd(){let n='Nouvelle',i=2;while(S.cats.some(x=>x.n===n))n='Nouvelle '+i++;S.cats.push({id:'c'+uid(),n,c:CATC[S.cats.length%CATC.length]});save();catsSheet()}
+function catDel(id){const c=S.cats.find(x=>x.id===id),n=S.tasks.filter(t=>t.cat===c.n).length;if(!confirm(`Supprimer « ${c.n} » ?`+(n?` Ses ${n} tâche${n>1?'s':''} passeront dans « ${S.cats[0].n} ».`:'')))return;
+  snap('Catégorie supprimée');S.tasks.forEach(t=>{if(t.cat===c.n)t.cat=S.cats[0].n});S.cats=S.cats.filter(x=>x.id!==id);if(todoCat===c.n)todoCat=null;save();catsSheet()}
+function catBar(list){const n=c=>list.filter(t=>t.cat===c).length;
+  return `<div class="catbar"><button class="${todoCat?'':'on'}" onclick="todoCat=null;render()">Tout</button>${S.cats.filter(c=>n(c.n)).map(c=>`<button class="${todoCat===c.n?'on':''}" onclick="todoCat='${esc(c.n).replace(/'/g,"\\'")}';render()"><i style="background:${c.c}"></i>${esc(c.n)} <small>${n(c.n)}</small></button>`).join('')}</div>
+  <div class="row" style="margin-top:4px">${todoCat?'':`<button class="btn s" onclick="todoByCat=!todoByCat;render()">${todoByCat?'Par date':'Par catégorie'}</button>`}<span class="sp"></span><button class="btn s" onclick="catsSheet()">Gérer les catégories</button></div>`}
+function byCatHtml(list){return S.cats.map(c=>{const l=list.filter(t=>t.cat===c.n);return l.length?`<div class="tgh"><i class="cdot" style="background:${c.c}"></i> ${esc(c.n)}</div>`+todoGroups(l).h.replace(/<div class="tgh[^"]*">[^<]*<\/div>/g,''):''}).join('')}
 const JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const uid=()=>Date.now()+Math.floor(Math.random()*999);
 const iso=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -63,11 +82,11 @@ function closeSheet(){const el=document.getElementById('sheet');if(el){el.classL
 const $v=id=>{const e=document.getElementById(id);return e?e.value:''};
 const $c=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 const $r=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:null};
-function taskForm(t,o={}){window._rdvForm=!!o.rdv;const isNew=!t;t=t||{title:'',dur:null,cat:o.cat||'Perso',prio:false,date:o.date??null,recur:o.recur||null,time:'',subs:[]};
+function taskForm(t,o={}){window._rdvForm=!!o.rdv;const isNew=!t;t=t||{title:'',dur:null,cat:o.cat||(todoCat&&tab==='To-do'?todoCat:S.cats[0].n),prio:false,date:o.date??null,recur:o.recur||null,time:'',subs:[]};
   const rec=t.recur,rt=rec?rec.type:'daily',days=rec?rec.days:[(P(TODAY()).getDay())];
   openSheet(`<h3>${isNew?(o.recur?'Nouvelle routine':'Nouvelle tâche'):'Modifier'}</h3>
   <input id="f_t" placeholder="Qu'est-ce que tu dois faire ?" value="${esc(t.title)}" ${isNew?'autofocus':''}>
-  <span class="fl">Catégorie</span><div class="chips">${CATS.map(c=>`<label class="chip c-${c}"><input type="radio" name="f_cat" value="${c}" ${c===t.cat?'checked':''}><span>${c}</span></label>`).join('')}</div>
+  <span class="fl">Catégorie</span><div class="chips">${S.cats.map(c=>`<label class="chip ck" style="--cc:${c.c}"><input type="radio" name="f_cat" value="${esc(c.n)}" ${c.n===t.cat?'checked':''}><span>${esc(c.n)}</span></label>`).join('')}</div>
   <span class="fl">Durée (facultatif)</span><div class="row"><input id="f_d" type="number" inputmode="numeric" min="1" placeholder="minutes" value="${t.dur||''}" style="width:120px"><div class="qk">${[5,15,30,60].map(m=>`<button class="btn s" onclick="document.getElementById('f_d').value=${m}">${m} min</button>`).join('')}<button class="btn s" onclick="document.getElementById('f_d').value=''">Aucune</button></div></div>
   <span class="fl">Heure${o.rdv?'':' (facultatif, pour le calendrier)'}</span><input id="f_h" type="time" value="${t.time||''}" style="width:150px" ${o.rdv&&isNew?'autofocus':''}>
   <span class="fl">Couleur dans le calendrier</span><div class="cols">${COLS.map(([k,c])=>`<label><input type="radio" name="f_col" value="${k}" ${(t.col||'rose')===k?'checked':''}><i style="background:${c}"></i></label>`).join('')}</div>
@@ -83,7 +102,7 @@ function taskForm(t,o={}){window._rdvForm=!!o.rdv;const isNew=!t;t=t||{title:'',
   <div class="fbtns">${isNew?'':`<button class="btn d" onclick="closeSheet();delTask(${t.id})">Supprimer</button>`}<button class="btn" onclick="closeSheet()">Annuler</button><button class="btn p" onclick="saveTask(${isNew?'null':t.id})">Enregistrer</button></div>`)}
 function saveTask(id){const title=$v('f_t').trim();if(!title){alert('Donne un nom à ta tâche');return}
   const t=id?S.tasks.find(x=>x.id==id):{id:uid()};const oldSubs=t.subs||[];
-  t.title=title;t.cat=$r('f_cat')||'Perso';t.dur=parseInt($v('f_d'))||null;t.time=$v('f_h')||'';t.col=$r('f_col')||'rose';if(t.col==='rose')delete t.col;if(window._rdvForm&&!t.time){alert('Ajoute une heure pour que le rendez-vous apparaisse dans le calendrier');return}t.prio=$c('f_p');
+  t.title=title;t.cat=$r('f_cat')||S.cats[0].n;t.dur=parseInt($v('f_d'))||null;t.time=$v('f_h')||'';t.col=$r('f_col')||'rose';if(t.col==='rose')delete t.col;if(window._rdvForm&&!t.time){alert('Ajoute une heure pour que le rendez-vous apparaisse dans le calendrier');return}t.prio=$c('f_p');
   if($c('f_rep')){const type=$v('f_fq');let days=[...document.querySelectorAll('input[name="f_day"]:checked')].map(x=>+x.value);
     if(['weekly','biweekly'].includes(type)&&!days.length){alert('Choisis au moins un jour');return}
     t.recur={type,days,start:$v('f_start')||TODAY()};if(type==='every')t.recur.n=Math.max(2,parseInt($v('f_n'))||3);t.date=null}
@@ -110,8 +129,8 @@ function taskRow(t,ds,opts=''){
   const dn=ds&&isDone(t,ds);
   return `<div class="task ${dn?'done':''}">${ds?`<button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button>`:(!t.recur?`<button class="chk" onclick="doneUndated(${t.id})"></button>`:'')}
   <div class="sp"><div class="row"><span class="tt">${t.prio?'⭐ ':''}${esc(t.title)}</span><span class="sp"></span>${t.time?`<span class="pill">🕐 ${t.time}</span>`:''}${t.dur?`<span class="pill">${t.dur} min</span>`:''}</div>
-  ${dn?subCount(t,ds):subsHtml(t,ds)}<div class="row" style="margin-top:6px"><span class="pill cat-${t.cat}">${t.cat}</span>${t.recur?'<span class="pill">🔁</span>':''}
-  ${!dn?`<button class="btn s" onclick="startFocus(${t.id},'${ds||TODAY()}')">🎯 Focus</button>`:''}${ds&&!dn&&!t.recur?`<button class="btn s" onclick="postpone(${t.id})">${t.date<=TODAY()?'➡️ Demain':'➡️ +1 jour'}</button>`:''}${opts}
+  ${dn?subCount(t,ds):subsHtml(t,ds)}<div class="row" style="margin-top:6px">${catPill(t.cat)}${t.recur?'<span class="pill">↻</span>':''}
+  ${!dn?`<button class="btn s" onclick="startFocus(${t.id},'${ds||TODAY()}')">Focus</button>`:''}${ds&&!dn&&!t.recur?`<button class="btn s" onclick="postpone(${t.id})">${t.date<=TODAY()?'Demain':'+1 jour'}</button>`:''}${opts}
   <button class="btn s" onclick="editTask(${t.id})">Modifier</button></div></div></div>`}
 
 const MSG=['Une chose à la fois.','Même 5 minutes, ça compte.','Pas besoin que tout soit parfait.','On commence par le plus petit truc.','Doucement, mais sûrement.','Tu n\'as pas tout à faire aujourd\'hui.','Une case cochée, c\'est une case cochée.'];
@@ -227,7 +246,7 @@ function bilanCard(wk){const days=[...Array(7)].map((_,i)=>add(wk,i)),js=days.ma
   <div class="jq">Qu’est-ce qui a coincé ?</div>${ta('ko','Sans te juger : qu’est-ce qui a été difficile, et pourquoi ?')}
   <div class="jq">Mon objectif pour la semaine prochaine</div>${ta('obj','Un seul, simple et concret')}
   <div class="mut" style="margin-top:6px">Ton objectif s’affichera chaque jour dans ton journal la semaine prochaine.</div></div>`}
-function miniRow(t,ds){const dn=isDone(t,ds);return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><div class="mt"><span class="tt" onclick="editTask(${t.id})">${t.prio?'⭐ ':''}${esc(t.title)}</span>${!dn&&t.subs&&t.subs.length?subsHtml(t,ds):''}</div>${t.dur?`<span class="pill">${t.dur} min</span>`:''}</div>`}
+function miniRow(t,ds){const dn=isDone(t,ds);return `<div class="rline ${dn?'done':''}"><button class="chk ${dn?'on':''}" onclick="toggle(${t.id},'${ds}')">${dn?'✓':''}</button><div class="mt"><span class="tt" onclick="editTask(${t.id})">${t.prio?'⭐ ':''}${esc(t.title)}</span>${!dn&&t.subs&&t.subs.length?subsHtml(t,ds):''}</div>${t.dur?`<span class="pill">${t.dur} min</span>`:''}<i class="cdot" style="background:${catCol(t.cat)}"></i></div>`}
 function dayMenu(){openSheet(`<h3>Ma journée</h3>
   ${curDay===TODAY()?'<button class="sr" onclick="closeSheet();flemme()"><span style="font-size:20px">🙈</span><span class="sp"><b>J’ai la flemme</b><small>L’appli choisit la tâche la plus courte et lance le minuteur</small></span></button>':''}
   <button class="sr" onclick="closeSheet();copyDay()"><span style="font-size:20px">📋</span><span class="sp"><b>Copier cette to-do</b><small>Vers un autre jour</small></span></button>
@@ -280,14 +299,15 @@ function doneUndated(id){snap('Tâche cochée ✓');const t=S.tasks.find(x=>x.id
 function todoGroups(list){const td=TODAY(),pr=(a,b)=>((b.prio?1:0)-(a.prio?1:0))||((a.time||'99')<(b.time||'99')?-1:1);
   const und=list.filter(t=>!t.date).sort(pr),late=list.filter(t=>t.date&&t.date<td&&!isDone(t,t.date)).sort((a,b)=>a.date<b.date?-1:1),fut=list.filter(t=>t.date&&t.date>=td).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:pr(a,b));
   const lab=d=>d===td?'Aujourd\'hui':d===add(td,1)?'Demain':P(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const row=t=>taskRow(t,t.date||null,`<button class="btn s" onclick="planTask(${t.id})">📅 ${t.date?'Changer le jour':'Choisir un jour'}</button>`);
-  let h='';if(late.length)h+=`<div class="tgh late">⏰ En retard</div>`+late.map(t=>`<div class="mut" style="margin-top:4px">prévu ${lab(t.date)}</div>`+row(t)).join('');
-  if(und.length)h+=`<div class="tgh">🗂️ Sans date</div>`+und.map(row).join('');
-  let last='';fut.forEach(t=>{if(t.date!==last){last=t.date;h+=`<div class="tgh">📅 ${lab(t.date)}</div>`}h+=row(t)});
+  const row=t=>taskRow(t,t.date||null,`<button class="btn s" onclick="planTask(${t.id})">${t.date?'Changer le jour':'Choisir un jour'}</button>`);
+  let h='';if(late.length)h+=`<div class="tgh late">En retard</div>`+late.map(t=>`<div class="mut" style="margin-top:4px">prévu ${lab(t.date)}</div>`+row(t)).join('');
+  if(und.length)h+=`<div class="tgh">Sans date</div>`+und.map(row).join('');
+  let last='';fut.forEach(t=>{if(t.date!==last){last=t.date;h+=`<div class="tgh">${lab(t.date)}</div>`}h+=row(t)});
   return{h,n:und.length+late.length+fut.filter(t=>!isDone(t,t.date)).length,open:[...late,...und,...fut.filter(t=>!isDone(t,t.date))]}}
 function vTodo(){const td=TODAY(),one=S.tasks.filter(t=>!t.recur&&(!t.date||t.date>=td||!isDone(t,t.date))),men=MOD('menage')?one.filter(t=>t.cat==='Maison'):[],l=MOD('menage')?one.filter(t=>t.cat!=='Maison'):one;
-  if(!MOD('menage')){const G=todoGroups(l);return `<div class="card"${FA('todo-gen',G.n?G.n+' à faire · '+firstTitles(G.open):'Rien en attente')}><div class="row"><h2 style="margin:0">Ma to-do</h2><span class="sp"></span><button class="btn p" onclick="newTask()">+ Ajouter</button></div>
-  ${G.h||'<p class="mut">Rien en attente.</p>'}</div>${routinesCard()}`}
+  if(!MOD('menage')){if(todoCat&&!S.cats.some(c=>c.n===todoCat))todoCat=null;const lf=todoCat?l.filter(t=>t.cat===todoCat):l,G=todoGroups(lf);return `<div class="card"${FA('todo-gen',G.n?G.n+' à faire · '+firstTitles(G.open):'Rien en attente')}><div class="row"><h2 style="margin:0">Ma to-do</h2><span class="sp"></span><button class="btn p" onclick="newTask()">+ Ajouter</button></div>
+  ${catBar(l)}
+  ${(!todoCat&&todoByCat?byCatHtml(lf):G.h)||'<p class="mut">Rien en attente.</p>'}</div>${routinesCard()}`}
   const G=todoGroups(l),M=todoGroups(men),have=new Set(M.open.map(t=>t.title));
   const sum=(g,empty)=>g.n?g.n+' à faire · '+firstTitles(g.open):empty;
   return `<div class="card"${FA('todo-gen',sum(G,'Rien en attente'))}><div class="row"><h2 style="margin:0">Ma to-do générale</h2><span class="sp"></span><button class="btn p" onclick="newTask()">+ Ajouter</button></div>
@@ -299,7 +319,7 @@ function vTodo(){const td=TODAY(),one=S.tasks.filter(t=>!t.recur&&(!t.date||t.da
   ${M.h||'<p class="mut">Rien à faire côté ménage pour l\'instant ✨</p>'}</div>${routinesCard()}`}
 function streak(t){let n=0,ds=TODAY();if(!isDone(t,ds))ds=add(ds,-1);for(let i=0;i<400;i++){if(occurs(t,ds)){if(isDone(t,ds))n++;else break}if(ds<t.recur.start)break;ds=add(ds,-1)}return n}
 const FREQ=t=>({daily:'Tous les jours',weekly:'Chaque '+t.recur.days.map(d=>JOURS[d]).join(', '),biweekly:'Une semaine sur deux · '+t.recur.days.map(d=>JOURS[d]).join(', '),monthly:'Le '+P(t.recur.start).getDate()+' de chaque mois',every:'Tous les '+(t.recur.n||2)+' jours'}[t.recur.type]);
-function routinesCard(){const l=S.tasks.filter(t=>t.recur),ds=TODAY();
+function routinesCard(){const l=S.tasks.filter(t=>t.recur&&(!todoCat||t.cat===todoCat)),ds=TODAY();
   return `<div class="card"${FA('rout',l.length?l.length+' routine'+(l.length>1?'s':'')+' · '+firstTitles(l,3):'Pas encore de routine')}><div class="row"><h2 style="margin:0">Mes routines</h2><span class="sp"></span><button class="btn p" onclick="newRoutine()">+ Ajouter</button></div>
   <div class="mut">Elles apparaissent toutes seules dans les bons jours.</div>
   ${l.map(t=>{const s=streak(t);return `<div><div class="mut" style="margin-top:10px">${FREQ(t)} ${s?`· 🔥 ${s} d'affilée`:''}</div>${taskRow(t,occurs(t,ds)?ds:null)}</div>`}).join('')||'<p class="mut">Pas encore de routine.</p>'}</div>`}
